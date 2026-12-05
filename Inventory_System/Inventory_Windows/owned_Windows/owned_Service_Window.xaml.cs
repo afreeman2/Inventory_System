@@ -48,8 +48,15 @@ public partial class owned_Service_Window : MetroWindow
             DbContextHelper.InitOptions(App.ConnectionString);
             await using var db = new Cont_maintContext(DbContextHelper.Options!);
             if (App._listbuilding == null)
-                App._listbuilding = new ObservableCollection<T_Inventory_Location>(await db.T_Inventory_Locations.AsNoTracking()
-                    .Include(item => item.T_OwnedPremises).OrderBy(item => item.In_Location).ToListAsync());
+            {
+                // لا تُحمّل قائمة المباني إلا ضمن الفرع والموقع الإداريين الحاليين.
+                var location = App.location;
+                List<T_Inventory_Location> buildings = location is null ? [] : await db.T_Inventory_Locations.AsNoTracking()
+                    .Where(item => item.types == 1 && item.Branch_ID == location.Branch_ID
+                        && item.Location_ID == location.Location_ID && item.Location == location.Location)
+                    .Include(item => item.T_OwnedPremises).OrderBy(item => item.In_Location).ToListAsync();
+                App._listbuilding = new ObservableCollection<T_Inventory_Location>(buildings);
+            }
             Combo_Locaton.ItemsSource = App._listbuilding;
             await LoadLookupsAsync(db);
         }
@@ -58,8 +65,13 @@ public partial class owned_Service_Window : MetroWindow
     private async Task LoadLookupsAsync(Cont_maintContext db)
     {
         // تُحمّل البيانات أولًا، ثم تُفلتر بنطاق المبنى أو موقع الدخول؛ قد تتكرر الأرقام بين الفروع.
-        companies = await db.T_Service_Compnies.AsNoTracking().OrderBy(item => item.Service_Compny).ToListAsync();
-        types = await db.T_Sevice_Compny_Types.AsNoTracking().OrderBy(item => item.Sevice_Compny_Type).ToListAsync();
+        // تُحمّل قوائم الخدمات من نفس الفرع والموقع قبل عرضها أو استخدامها.
+        companies = await db.T_Service_Compnies.AsNoTracking().Where(item => item.Branch_ID == App.location.Branch_ID
+            && item.Location_ID == App.location.Location_ID && item.Location == App.location.Location)
+            .OrderBy(item => item.Service_Compny).ToListAsync();
+        types = await db.T_Sevice_Compny_Types.AsNoTracking().Where(item => item.Branch_ID == App.location.Branch_ID
+            && item.Location_ID == App.location.Location_ID && item.Location == App.location.Location)
+            .OrderBy(item => item.Sevice_Compny_Type).ToListAsync();
         PopulateLookups();
     }
     private void PopulateLookups()

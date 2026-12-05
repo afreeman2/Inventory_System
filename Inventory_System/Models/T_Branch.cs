@@ -14,4 +14,7 @@ public partial class T_Branch
     public bool? st { get; set; }
 
     public virtual ICollection<T_Location> T_Locations { get; set; } = new List<T_Location>();
+    public virtual ICollection<T_app_moniter> T_app_moniters { get; set; } = new List<T_app_moniter>();
+    public virtual ICollection<T_SystemUser> T_SystemUsers { get; set; } = new List<T_SystemUser>();
+
 }

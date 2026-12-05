@@ -29,19 +29,16 @@
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
-            DevExpress.XtraReports.UI.XRSummary xrSummary1 = new DevExpress.XtraReports.UI.XRSummary();
+            DevExpress.XtraReports.UI.XRSummary xrSummary2 = new DevExpress.XtraReports.UI.XRSummary();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(XtraReport1));
-            DevExpress.DataAccess.ObjectBinding.ObjectConstructorInfo objectConstructorInfo1 = new DevExpress.DataAccess.ObjectBinding.ObjectConstructorInfo();
-            DevExpress.DataAccess.ObjectBinding.Parameter parameter1 = new DevExpress.DataAccess.ObjectBinding.Parameter();
+            DevExpress.DataAccess.ObjectBinding.ObjectConstructorInfo objectConstructorInfo2 = new DevExpress.DataAccess.ObjectBinding.ObjectConstructorInfo();
+            DevExpress.DataAccess.ObjectBinding.Parameter parameter2 = new DevExpress.DataAccess.ObjectBinding.Parameter();
             this.TopMargin = new DevExpress.XtraReports.UI.TopMarginBand();
             this.BottomMargin = new DevExpress.XtraReports.UI.BottomMarginBand();
             this.GroupHeader1 = new DevExpress.XtraReports.UI.GroupHeaderBand();
             this.Detail = new DevExpress.XtraReports.UI.DetailBand();
             this.ReportHeader = new DevExpress.XtraReports.UI.ReportHeaderBand();
             this.PageFooter = new DevExpress.XtraReports.UI.PageFooterBand();
-            this.GroupHeader2 = new DevExpress.XtraReports.UI.GroupHeaderBand();
-            this.PhoneSignatureFooter = new DevExpress.XtraReports.UI.ReportFooterBand();
-            this.ContinuationPageSpacing = new DevExpress.XtraReports.UI.PageHeaderBand();
             this.table1 = new DevExpress.XtraReports.UI.XRTable();
             this.tableRow1 = new DevExpress.XtraReports.UI.XRTableRow();
             this.tableCell1 = new DevExpress.XtraReports.UI.XRTableCell();
@@ -63,15 +60,10 @@
             this.xrLabel7 = new DevExpress.XtraReports.UI.XRLabel();
             this.xrLine3 = new DevExpress.XtraReports.UI.XRLine();
             this.xrLabel10 = new DevExpress.XtraReports.UI.XRLabel();
-            this.FooterRule = new DevExpress.XtraReports.UI.XRLine();
-            this.MaintenancePageNumber = new DevExpress.XtraReports.UI.XRPageInfo();
-            this.ExecutionTime = new DevExpress.XtraReports.UI.XRLabel();
-            this.Textbox25 = new DevExpress.XtraReports.UI.XRLabel();
-            this.Textbox17 = new DevExpress.XtraReports.UI.XRLabel();
-            this.elm13 = new DevExpress.XtraReports.UI.XRLabel();
             this.Textbox44 = new DevExpress.XtraReports.UI.XRLabel();
             this.Textbox43 = new DevExpress.XtraReports.UI.XRLabel();
-            this.ContinuationPageSpacer = new DevExpress.XtraReports.UI.XRLabel();
+            this.FooterRule = new DevExpress.XtraReports.UI.XRLine();
+            this.MaintenancePageNumber = new DevExpress.XtraReports.UI.XRPageInfo();
             this.objectDataSource1 = new DevExpress.DataAccess.ObjectBinding.ObjectDataSource(this.components);
             this.Title = new DevExpress.XtraReports.UI.XRControlStyle();
             this.DetailCaption1 = new DevExpress.XtraReports.UI.XRControlStyle();
@@ -94,7 +86,7 @@
             // 
             // BottomMargin
             // 
-            this.BottomMargin.HeightF = 25F;
+            this.BottomMargin.HeightF = 0F;
             this.BottomMargin.Name = "BottomMargin";
             // 
             // GroupHeader1
@@ -127,45 +119,18 @@
             this.xrLabel7,
             this.xrLine3,
             this.xrLabel10});
-            this.ReportHeader.HeightF = 215.25F;
+            this.ReportHeader.HeightF = 188.1666F;
             this.ReportHeader.Name = "ReportHeader";
             // 
             // PageFooter
             // 
             this.PageFooter.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
+            this.Textbox44,
+            this.Textbox43,
             this.FooterRule,
             this.MaintenancePageNumber});
-            this.PageFooter.HeightF = 23F;
+            this.PageFooter.HeightF = 134F;
             this.PageFooter.Name = "PageFooter";
-            // 
-            // GroupHeader2
-            // 
-            this.GroupHeader2.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
-            this.ExecutionTime,
-            this.Textbox25,
-            this.Textbox17,
-            this.elm13});
-            this.GroupHeader2.HeightF = 53.86437F;
-            this.GroupHeader2.Level = 1;
-            this.GroupHeader2.Name = "GroupHeader2";
-            // 
-            // PhoneSignatureFooter
-            // 
-            this.PhoneSignatureFooter.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
-            this.Textbox44,
-            this.Textbox43});
-            this.PhoneSignatureFooter.HeightF = 111F;
-            this.PhoneSignatureFooter.KeepTogether = true;
-            this.PhoneSignatureFooter.Name = "PhoneSignatureFooter";
-            this.PhoneSignatureFooter.PrintAtBottom = true;
-            // 
-            // ContinuationPageSpacing
-            // 
-            this.ContinuationPageSpacing.Controls.AddRange(new DevExpress.XtraReports.UI.XRControl[] {
-            this.ContinuationPageSpacer});
-            this.ContinuationPageSpacing.HeightF = 40F;
-            this.ContinuationPageSpacing.Name = "ContinuationPageSpacing";
-            this.ContinuationPageSpacing.PrintOn = DevExpress.XtraReports.UI.PrintOnPages.NotWithReportHeader;
             // 
             // table1
             // 
@@ -205,9 +170,9 @@
             this.tableCell1.StylePriority.UseBorderWidth = false;
             this.tableCell1.StylePriority.UseFont = false;
             this.tableCell1.StylePriority.UseTextAlignment = false;
-            this.tableCell1.Text = "الموقع";
+            this.tableCell1.Text = "Barcode";
             this.tableCell1.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.tableCell1.Weight = 248.88888549804688D;
+            this.tableCell1.Weight = 166.25D;
             // 
             // tableCell2
             // 
@@ -227,9 +192,9 @@
             this.tableCell2.StylePriority.UseBorderWidth = false;
             this.tableCell2.StylePriority.UseFont = false;
             this.tableCell2.StylePriority.UseTextAlignment = false;
-            this.tableCell2.Text = "اسم المستخدم";
+            this.tableCell2.Text = "ترميز الصنف";
             this.tableCell2.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.tableCell2.Weight = 241.38888549804688D;
+            this.tableCell2.Weight = 303.8890380859375D;
             // 
             // tableCell4
             // 
@@ -249,9 +214,9 @@
             this.tableCell4.StylePriority.UseBorderWidth = false;
             this.tableCell4.StylePriority.UseFont = false;
             this.tableCell4.StylePriority.UseTextAlignment = false;
-            this.tableCell4.Text = "رقم الهاتف";
+            this.tableCell4.Text = "نوع الصنف";
             this.tableCell4.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.tableCell4.Weight = 122.72222900390625D;
+            this.tableCell4.Weight = 228.27764892578125D;
             // 
             // tableCell5
             // 
@@ -273,7 +238,7 @@
             this.tableCell5.StylePriority.UseTextAlignment = false;
             this.tableCell5.Text = "رقم تسلسلي";
             this.tableCell5.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.tableCell5.Weight = 163D;
+            this.tableCell5.Weight = 77.58331298828125D;
             // 
             // MaintenanceDetailTable
             // 
@@ -303,7 +268,7 @@
             | DevExpress.XtraPrinting.BorderSide.Bottom)));
             this.xrLabel1.BorderWidth = 0.6F;
             this.xrLabel1.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[T_Sub_PHones_Buildings].[locationphone]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[barcode]")});
             this.xrLabel1.Font = new DevExpress.Drawing.DXFont("Arial", 11F);
             this.xrLabel1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(58)))), ((int)(((byte)(98)))));
             this.xrLabel1.Multiline = true;
@@ -311,7 +276,7 @@
             this.xrLabel1.OddStyleName = "MaintenanceAlternatingRow";
             this.xrLabel1.Padding = new DevExpress.XtraPrinting.PaddingInfo(7F, 7F, 7F, 7F, 96F);
             this.xrLabel1.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.xrLabel1.Weight = 248.88888549804688D;
+            this.xrLabel1.Weight = 166.25001525878906D;
             // 
             // xrLabel2
             // 
@@ -322,7 +287,7 @@
             | DevExpress.XtraPrinting.BorderSide.Bottom)));
             this.xrLabel2.BorderWidth = 0.6F;
             this.xrLabel2.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[T_Sub_PHones_Buildings].[nameuser]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[fut_char]")});
             this.xrLabel2.Font = new DevExpress.Drawing.DXFont("Arial", 11F);
             this.xrLabel2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(58)))), ((int)(((byte)(98)))));
             this.xrLabel2.Multiline = true;
@@ -330,7 +295,7 @@
             this.xrLabel2.OddStyleName = "MaintenanceAlternatingRow";
             this.xrLabel2.Padding = new DevExpress.XtraPrinting.PaddingInfo(7F, 7F, 7F, 7F, 96F);
             this.xrLabel2.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.xrLabel2.Weight = 241.38888549804688D;
+            this.xrLabel2.Weight = 303.88905334472656D;
             // 
             // xrLabel5
             // 
@@ -341,7 +306,7 @@
             | DevExpress.XtraPrinting.BorderSide.Bottom)));
             this.xrLabel5.BorderWidth = 0.6F;
             this.xrLabel5.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[T_Sub_PHones_Buildings].[Phone]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[Furniture_Type]")});
             this.xrLabel5.Font = new DevExpress.Drawing.DXFont("Arial", 11F);
             this.xrLabel5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(58)))), ((int)(((byte)(98)))));
             this.xrLabel5.Multiline = true;
@@ -349,7 +314,8 @@
             this.xrLabel5.OddStyleName = "MaintenanceAlternatingRow";
             this.xrLabel5.Padding = new DevExpress.XtraPrinting.PaddingInfo(7F, 7F, 7F, 7F, 96F);
             this.xrLabel5.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.xrLabel5.Weight = 122.72222900390625D;
+            this.xrLabel5.TextFormatString = "{0:dd/MM/yyyy}";
+            this.xrLabel5.Weight = 228.27761840820313D;
             // 
             // xrLabel3
             // 
@@ -367,17 +333,17 @@
             this.xrLabel3.Name = "xrLabel3";
             this.xrLabel3.OddStyleName = "MaintenanceAlternatingRow";
             this.xrLabel3.Padding = new DevExpress.XtraPrinting.PaddingInfo(7F, 7F, 7F, 7F, 96F);
-            xrSummary1.Running = DevExpress.XtraReports.UI.SummaryRunning.Group;
-            this.xrLabel3.Summary = xrSummary1;
+            xrSummary2.Running = DevExpress.XtraReports.UI.SummaryRunning.Group;
+            this.xrLabel3.Summary = xrSummary2;
             this.xrLabel3.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.xrLabel3.Weight = 163D;
+            this.xrLabel3.Weight = 77.58331298828125D;
             // 
             // xrLabel20
             // 
             this.xrLabel20.BackColor = System.Drawing.Color.Transparent;
             this.xrLabel20.Borders = DevExpress.XtraPrinting.BorderSide.None;
             this.xrLabel20.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[deporunit]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[T_Furniture_Lists].[T_Furniture].[T_Inventory_Location].[deporunit]")});
             this.xrLabel20.Font = new DevExpress.Drawing.DXFont("Arial", 11F, DevExpress.Drawing.DXFontStyle.Bold);
             this.xrLabel20.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(58)))), ((int)(((byte)(98)))));
             this.xrLabel20.LocationFloat = new DevExpress.Utils.PointFloat(0F, 51F);
@@ -394,7 +360,7 @@
             this.xrLabel19.BackColor = System.Drawing.Color.Transparent;
             this.xrLabel19.Borders = DevExpress.XtraPrinting.BorderSide.None;
             this.xrLabel19.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[mangordep]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[T_Furniture_Lists].[T_Furniture].[T_Inventory_Location].[mangordep]")});
             this.xrLabel19.Font = new DevExpress.Drawing.DXFont("Arial", 12F, DevExpress.Drawing.DXFontStyle.Bold);
             this.xrLabel19.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(58)))), ((int)(((byte)(98)))));
             this.xrLabel19.LocationFloat = new DevExpress.Utils.PointFloat(456F, 51F);
@@ -457,7 +423,8 @@
             this.xrLabel7.BackColor = System.Drawing.Color.Transparent;
             this.xrLabel7.Borders = DevExpress.XtraPrinting.BorderSide.None;
             this.xrLabel7.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[T_Inventory_Location].[T_Location].[Branch].[Branch]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[T_Furniture_Lists].[T_Furniture].[T_Inventory_Location].[T_Location].[Branch].[B" +
+                    "ranch]")});
             this.xrLabel7.Font = new DevExpress.Drawing.DXFont("Arial", 15F, DevExpress.Drawing.DXFontStyle.Bold);
             this.xrLabel7.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(58)))), ((int)(((byte)(98)))));
             this.xrLabel7.LocationFloat = new DevExpress.Utils.PointFloat(0F, 16F);
@@ -491,106 +458,8 @@
             this.xrLabel10.SizeF = new System.Drawing.SizeF(776F, 48F);
             this.xrLabel10.StylePriority.UseFont = false;
             this.xrLabel10.StylePriority.UseTextAlignment = false;
-            this.xrLabel10.Text = "نموذج حصر خطوط الهواتف للمباني المملوكة";
+            this.xrLabel10.Text = "قائمة الأصناف المسجلة";
             this.xrLabel10.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            // 
-            // FooterRule
-            // 
-            this.FooterRule.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
-            this.FooterRule.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
-            this.FooterRule.Name = "FooterRule";
-            this.FooterRule.SizeF = new System.Drawing.SizeF(776F, 2F);
-            // 
-            // MaintenancePageNumber
-            // 
-            this.MaintenancePageNumber.Font = new DevExpress.Drawing.DXFont("Arial", 9F);
-            this.MaintenancePageNumber.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(58)))), ((int)(((byte)(98)))));
-            this.MaintenancePageNumber.LocationFloat = new DevExpress.Utils.PointFloat(0F, 5F);
-            this.MaintenancePageNumber.Name = "MaintenancePageNumber";
-            this.MaintenancePageNumber.SizeF = new System.Drawing.SizeF(776F, 18F);
-            this.MaintenancePageNumber.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.MaintenancePageNumber.TextFormatString = "صفحة {0} من {1}";
-            // 
-            // ExecutionTime
-            // 
-            this.ExecutionTime.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(242)))), ((int)(((byte)(245)))), ((int)(((byte)(250)))));
-            this.ExecutionTime.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
-            this.ExecutionTime.BorderDashStyle = DevExpress.XtraPrinting.BorderDashStyle.Solid;
-            this.ExecutionTime.Borders = DevExpress.XtraPrinting.BorderSide.Bottom;
-            this.ExecutionTime.BorderWidth = 0.7F;
-            this.ExecutionTime.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "GetDate(Now())")});
-            this.ExecutionTime.Font = new DevExpress.Drawing.DXFont("Arial", 12F, DevExpress.Drawing.DXFontStyle.Bold);
-            this.ExecutionTime.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(58)))), ((int)(((byte)(98)))));
-            this.ExecutionTime.KeepTogether = true;
-            this.ExecutionTime.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
-            this.ExecutionTime.Multiline = true;
-            this.ExecutionTime.Name = "ExecutionTime";
-            this.ExecutionTime.Padding = new DevExpress.XtraPrinting.PaddingInfo(6F, 6F, 3F, 3F, 100F);
-            this.ExecutionTime.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.No;
-            this.ExecutionTime.SizeF = new System.Drawing.SizeF(264F, 34F);
-            this.ExecutionTime.StylePriority.UseTextAlignment = false;
-            this.ExecutionTime.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
-            this.ExecutionTime.TextFormatString = "{0:dd/MM/yyyy}";
-            // 
-            // Textbox25
-            // 
-            this.Textbox25.BackColor = System.Drawing.Color.Transparent;
-            this.Textbox25.BorderColor = System.Drawing.Color.Black;
-            this.Textbox25.BorderDashStyle = DevExpress.XtraPrinting.BorderDashStyle.Solid;
-            this.Textbox25.Borders = DevExpress.XtraPrinting.BorderSide.None;
-            this.Textbox25.BorderWidth = 1F;
-            this.Textbox25.Font = new DevExpress.Drawing.DXFont("Arial", 11F, DevExpress.Drawing.DXFontStyle.Bold);
-            this.Textbox25.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(58)))), ((int)(((byte)(98)))));
-            this.Textbox25.KeepTogether = true;
-            this.Textbox25.LocationFloat = new DevExpress.Utils.PointFloat(664F, 0F);
-            this.Textbox25.Multiline = true;
-            this.Textbox25.Name = "Textbox25";
-            this.Textbox25.Padding = new DevExpress.XtraPrinting.PaddingInfo(6F, 6F, 3F, 3F, 100F);
-            this.Textbox25.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
-            this.Textbox25.SizeF = new System.Drawing.SizeF(112F, 34F);
-            this.Textbox25.Text = "المبني:";
-            this.Textbox25.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleRight;
-            // 
-            // Textbox17
-            // 
-            this.Textbox17.BackColor = System.Drawing.Color.Transparent;
-            this.Textbox17.BorderColor = System.Drawing.Color.Black;
-            this.Textbox17.BorderDashStyle = DevExpress.XtraPrinting.BorderDashStyle.Solid;
-            this.Textbox17.Borders = DevExpress.XtraPrinting.BorderSide.None;
-            this.Textbox17.BorderWidth = 1F;
-            this.Textbox17.Font = new DevExpress.Drawing.DXFont("Arial", 11F, DevExpress.Drawing.DXFontStyle.Bold);
-            this.Textbox17.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(58)))), ((int)(((byte)(98)))));
-            this.Textbox17.KeepTogether = true;
-            this.Textbox17.LocationFloat = new DevExpress.Utils.PointFloat(270F, 0F);
-            this.Textbox17.Multiline = true;
-            this.Textbox17.Name = "Textbox17";
-            this.Textbox17.Padding = new DevExpress.XtraPrinting.PaddingInfo(6F, 6F, 3F, 3F, 100F);
-            this.Textbox17.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes;
-            this.Textbox17.SizeF = new System.Drawing.SizeF(104F, 34F);
-            this.Textbox17.Text = "الــتاريــخ:";
-            this.Textbox17.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleRight;
-            // 
-            // elm13
-            // 
-            this.elm13.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(242)))), ((int)(((byte)(245)))), ((int)(((byte)(250)))));
-            this.elm13.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
-            this.elm13.BorderDashStyle = DevExpress.XtraPrinting.BorderDashStyle.Solid;
-            this.elm13.Borders = DevExpress.XtraPrinting.BorderSide.Bottom;
-            this.elm13.BorderWidth = 0.7F;
-            this.elm13.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[T_Inventory_Location].[In_Location]")});
-            this.elm13.Font = new DevExpress.Drawing.DXFont("Arial", 12F, DevExpress.Drawing.DXFontStyle.Bold);
-            this.elm13.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(58)))), ((int)(((byte)(98)))));
-            this.elm13.KeepTogether = true;
-            this.elm13.LocationFloat = new DevExpress.Utils.PointFloat(404F, 0F);
-            this.elm13.Multiline = true;
-            this.elm13.Name = "elm13";
-            this.elm13.Padding = new DevExpress.XtraPrinting.PaddingInfo(6F, 6F, 3F, 3F, 100F);
-            this.elm13.RightToLeft = DevExpress.XtraReports.UI.RightToLeft.No;
-            this.elm13.SizeF = new System.Drawing.SizeF(254F, 34F);
-            this.elm13.StylePriority.UseTextAlignment = false;
-            this.elm13.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             // 
             // Textbox44
             // 
@@ -600,7 +469,7 @@
             this.Textbox44.Borders = DevExpress.XtraPrinting.BorderSide.None;
             this.Textbox44.BorderWidth = 1F;
             this.Textbox44.ExpressionBindings.AddRange(new DevExpress.XtraReports.UI.ExpressionBinding[] {
-            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[depuserdrop]")});
+            new DevExpress.XtraReports.UI.ExpressionBinding("BeforePrint", "Text", "[T_Furniture_Lists].[T_Furniture].[T_Inventory_Location].[Unituserdrop]")});
             this.Textbox44.Font = new DevExpress.Drawing.DXFont("Arial", 12F, DevExpress.Drawing.DXFontStyle.Bold);
             this.Textbox44.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(58)))), ((int)(((byte)(98)))));
             this.Textbox44.KeepTogether = true;
@@ -628,22 +497,30 @@
             this.Textbox43.SizeF = new System.Drawing.SizeF(300F, 34F);
             this.Textbox43.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
             // 
-            // ContinuationPageSpacer
+            // FooterRule
             // 
-            this.ContinuationPageSpacer.BackColor = System.Drawing.Color.Transparent;
-            this.ContinuationPageSpacer.Borders = DevExpress.XtraPrinting.BorderSide.None;
-            this.ContinuationPageSpacer.LocationFloat = new DevExpress.Utils.PointFloat(0F, 0F);
-            this.ContinuationPageSpacer.Name = "ContinuationPageSpacer";
-            this.ContinuationPageSpacer.SizeF = new System.Drawing.SizeF(776F, 40F);
-            this.ContinuationPageSpacer.Text = " ";
+            this.FooterRule.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(203)))), ((int)(((byte)(213)))), ((int)(((byte)(225)))));
+            this.FooterRule.LocationFloat = new DevExpress.Utils.PointFloat(0F, 111F);
+            this.FooterRule.Name = "FooterRule";
+            this.FooterRule.SizeF = new System.Drawing.SizeF(776F, 2F);
+            // 
+            // MaintenancePageNumber
+            // 
+            this.MaintenancePageNumber.Font = new DevExpress.Drawing.DXFont("Arial", 9F);
+            this.MaintenancePageNumber.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(58)))), ((int)(((byte)(98)))));
+            this.MaintenancePageNumber.LocationFloat = new DevExpress.Utils.PointFloat(0F, 116F);
+            this.MaintenancePageNumber.Name = "MaintenancePageNumber";
+            this.MaintenancePageNumber.SizeF = new System.Drawing.SizeF(776F, 18F);
+            this.MaintenancePageNumber.TextAlignment = DevExpress.XtraPrinting.TextAlignment.MiddleCenter;
+            this.MaintenancePageNumber.TextFormatString = "صفحة {0} من {1}";
             // 
             // objectDataSource1
             // 
-            parameter1.Name = "options";
-            parameter1.Type = typeof(global::Microsoft.EntityFrameworkCore.DbContextOptions<Inventory_System.dbContext.Cont_maintContext>);
-            objectConstructorInfo1.Parameters.AddRange(new DevExpress.DataAccess.ObjectBinding.Parameter[] {
-            parameter1});
-            this.objectDataSource1.Constructor = objectConstructorInfo1;
+            parameter2.Name = "options";
+            parameter2.Type = typeof(global::Microsoft.EntityFrameworkCore.DbContextOptions<Inventory_System.dbContext.Cont_maintContext>);
+            objectConstructorInfo2.Parameters.AddRange(new DevExpress.DataAccess.ObjectBinding.Parameter[] {
+            parameter2});
+            this.objectDataSource1.Constructor = objectConstructorInfo2;
             this.objectDataSource1.DataSource = typeof(global::Inventory_System.dbContext.Cont_maintContext);
             this.objectDataSource1.Name = "objectDataSource1";
             // 
@@ -741,18 +618,15 @@
             this.GroupHeader1,
             this.Detail,
             this.ReportHeader,
-            this.PageFooter,
-            this.GroupHeader2,
-            this.PhoneSignatureFooter,
-            this.ContinuationPageSpacing});
+            this.PageFooter});
             this.ComponentStorage.AddRange(new System.ComponentModel.IComponent[] {
             this.objectDataSource1});
-            this.DataMember = "T_Phones_Buildings";
+            this.DataMember = "T_Furniture_Types";
             this.DataSource = this.objectDataSource1;
             this.DisplayName = "نموذج تكليف صيانة";
             this.Font = new DevExpress.Drawing.DXFont("Arial", 11F);
             this.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(37)))), ((int)(((byte)(58)))), ((int)(((byte)(98)))));
-            this.Margins = new DevExpress.Drawing.DXMargins(25F, 26F, 25F, 25F);
+            this.Margins = new DevExpress.Drawing.DXMargins(25F, 26F, 25F, 0F);
             this.PageHeightF = 1169.291F;
             this.PageWidthF = 826.7717F;
             this.PaperKind = DevExpress.Drawing.Printing.DXPaperKind.A4;
@@ -804,18 +678,10 @@
         private DevExpress.XtraReports.UI.XRLine xrLine3;
         private DevExpress.XtraReports.UI.XRLabel xrLabel10;
         private DevExpress.XtraReports.UI.PageFooterBand PageFooter;
-        private DevExpress.XtraReports.UI.XRLine FooterRule;
-        private DevExpress.XtraReports.UI.XRPageInfo MaintenancePageNumber;
-        private DevExpress.XtraReports.UI.GroupHeaderBand GroupHeader2;
-        private DevExpress.XtraReports.UI.XRLabel ExecutionTime;
-        private DevExpress.XtraReports.UI.XRLabel Textbox25;
-        private DevExpress.XtraReports.UI.XRLabel Textbox17;
-        private DevExpress.XtraReports.UI.XRLabel elm13;
-        private DevExpress.XtraReports.UI.ReportFooterBand PhoneSignatureFooter;
         private DevExpress.XtraReports.UI.XRLabel Textbox44;
         private DevExpress.XtraReports.UI.XRLabel Textbox43;
-        private DevExpress.XtraReports.UI.PageHeaderBand ContinuationPageSpacing;
-        private DevExpress.XtraReports.UI.XRLabel ContinuationPageSpacer;
+        private DevExpress.XtraReports.UI.XRLine FooterRule;
+        private DevExpress.XtraReports.UI.XRPageInfo MaintenancePageNumber;
         private DevExpress.DataAccess.ObjectBinding.ObjectDataSource objectDataSource1;
         private DevExpress.XtraReports.UI.XRControlStyle Title;
         private DevExpress.XtraReports.UI.XRControlStyle DetailCaption1;

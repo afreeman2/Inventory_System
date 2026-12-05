@@ -12,6 +12,7 @@
                  
 x:Class="Inventory_System.MainWindows.login_Window" 
                  dx:ThemeManager.ThemeName="Win11Light"
+                 Icon="/Inventory_System;component/Resources/InventorySystem.ico"
                  Title="تسجيل الدخول | الحصر" Width="1080" Height="720" MinWidth="900" MinHeight="620" Loaded="MetroWindow_Loaded" WindowStartupLocation="CenterScreen" WindowStyle="None" AllowsTransparency="True" ResizeMode="NoResize" ShowTitleBar="False" ShowCloseButton="False" ShowMinButton="False" ShowMaxRestoreButton="False" TitleAlignment="Center" Background="Transparent" BorderThickness="0" GlowBrush="{x:Null}" FlowDirection="RightToLeft" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display"  WindowButtonCommandsOverlayBehavior="Never" NonActiveGlowBrush="{x:Null}" SizeToContent="Manual">
     <mah:MetroWindow.Resources>
         <ResourceDictionary>
@@ -84,6 +85,14 @@ x:Class="Inventory_System.MainWindows.login_Window"
                     <Border Width="42" Height="4" Background="{StaticResource Dcms.Gold}" CornerRadius="2" HorizontalAlignment="Left" Margin="0,0,0,18"/>
                     <TextBlock FontSize="30" FontWeight="Bold" Foreground="{StaticResource Dcms.Deep}" HorizontalAlignment="Center"><Run FlowDirection="RightToLeft" Language="ar-ly" Text="تسجيل الدخول"/></TextBlock>
                     <TextBlock FontSize="14" Foreground="{StaticResource Dcms.Muted}" Margin="0,8,0,20" TextWrapping="Wrap" HorizontalAlignment="Center"><Run Text="سجّل الدخول "/><Run FlowDirection="RightToLeft" Language="ar-ly" Text="لمتابعة حصر المباني"/><Run Text="."/></TextBlock>
+                    <Label Content="الفرع" Target="{Binding ElementName=cboBranch}" Padding="0" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Dcms.Ink}" Margin="0,0,0,9"/>
+                    <Border Style="{StaticResource Dcms.Field}">
+                        <Grid>
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="46"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <iconPacks:PackIconMaterial Kind="Domain" Width="21" Height="21" Foreground="{StaticResource Dcms.Primary}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                            <dxe:ComboBoxEdit x:Name="cboBranch" Style="{StaticResource Client.Input}" Grid.Column="1" ItemsSource="{Binding Branches}" DisplayMember="Branch" ValueMember="Branch_ID" IsTextEditable="False" ImmediatePopup="True" NullText="اختر الفرع" ShowBorder="False" Background="Transparent" BorderThickness="0" Padding="8,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" TabIndex="0" SelectedIndexChanged="cboBranch_SelectionChanged" AutomationProperties.Name="الفرع"/>
+                        </Grid>
+                    </Border>
                     <Label Content="المستخدم" Target="{Binding ElementName=cboUserFullName}" Padding="0" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Dcms.Ink}" Margin="0,0,0,9"/>
                     <Border Style="{StaticResource Dcms.Field}">
                         <Grid>
@@ -92,10 +101,10 @@ x:Class="Inventory_System.MainWindows.login_Window"
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <iconPacks:PackIconMaterial Kind="AccountOutline" Width="21" Height="21" Foreground="{StaticResource Dcms.Primary}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
-                            <dxe:ComboBoxEdit dx:ThemeManager.ThemeName="Win11Light" x:Name="cboUserFullName" Style="{StaticResource Client.Input}" ShowError="False" ShowErrorToolTip="False" Grid.Column="1" FontSize="16" Height="48" ItemsSource="{Binding T_SystemUser}" DisplayMember="User_Name" ValueMember="User_ID" IsTextEditable="False" ImmediatePopup="True" NullText="اختر المستخدم" ShowBorder="False" Background="Transparent" BorderThickness="0" Padding="8,0" Foreground="{StaticResource Dcms.Ink}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" TabIndex="0" PreviewKeyUp="cboUserFullName_PreviewKeyUp" SelectedIndexChanged="cboUserFullName_SelectionChanged" AutomationProperties.Name="اسم المستخدم"/>
+                            <dxe:ComboBoxEdit dx:ThemeManager.ThemeName="Win11Light" x:Name="cboUserFullName" Style="{StaticResource Client.Input}" ShowError="False" ShowErrorToolTip="False" Grid.Column="1" FontSize="16" Height="48" IsEnabled="False" ItemsSource="{Binding T_SystemUser}" DisplayMember="User_Name" ValueMember="User_ID" IsTextEditable="False" ImmediatePopup="True" NullText="اختر المستخدم" ShowBorder="False" Background="Transparent" BorderThickness="0" Padding="8,0" Foreground="{StaticResource Dcms.Ink}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" TabIndex="1" PreviewKeyUp="cboUserFullName_PreviewKeyUp" SelectedIndexChanged="cboUserFullName_SelectionChanged" AutomationProperties.Name="اسم المستخدم"/>
                         </Grid>
                     </Border>
-                    <TextBlock Text="كلمة المرور" Style="{StaticResource Client.Label}" Margin="0,24,0,8"/>
+                    <TextBlock Text="كلمة المرور" Style="{StaticResource Client.Label}" Margin="0,16,0,8"/>
                     <Grid IsKeyboardFocusWithinChanged="PasswordArea_FocusChanged">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="32"/>
@@ -266,6 +275,10 @@ Unchecked="PasswordVisibility_Changed">
                                 Width="191" Height="199" Stretch="Uniform"
                                 RenderOptions.BitmapScalingMode="HighQuality" />
                             <TextBlock x:Name="LoginDepartmentTitle" Text="إدارة الشؤون الادارية والخدمات" FontSize="27" FontWeight="SemiBold" Foreground="{StaticResource Dcms.Gold}" TextAlignment="Center"/>
+                            <!-- أيقونة حصر المقرات تميّز المنظومة عن شعار المؤسسة الرسمي. -->
+                            <Image Source="/Resources/InventorySystem.png" Width="45" Height="45" Margin="0,10,0,0"
+                                   Stretch="Uniform" HorizontalAlignment="Center" IsHitTestVisible="False"
+                                   AutomationProperties.Name="أيقونة منظومة حصر المقرات"/>
                             <TextBlock x:Name="LoginSystemTitle" Text="منظومة الحــصــــر" FontSize="34" FontWeight="Bold" Foreground="White" TextAlignment="Center" TextWrapping="Wrap" LineHeight="46" Margin="0,12,0,0"/>
                             <TextBlock x:Name="LoginSystemDescription" FontSize="18" Foreground="#E0E8F6" TextAlignment="Center" TextWrapping="Wrap" LineHeight="29" Margin="0,15,0,0"><Run FlowDirection="RightToLeft" Text="لادارة ومتابعة "/><Run FlowDirection="RightToLeft" Language="ar-ly" Text="حصر المباني وخدماتها"/></TextBlock>
                             <Border Width="58" Height="3" Background="{StaticResource Dcms.Gold}" CornerRadius="2" Margin="0,23,0,18"/>

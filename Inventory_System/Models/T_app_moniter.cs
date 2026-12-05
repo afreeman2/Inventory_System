@@ -15,6 +15,8 @@ public partial class T_app_moniter
 
     public string opname { get; set; }
 
+    public string device_id { get; set; }
+
     public string det { get; set; }
 
     public string iddet { get; set; }
@@ -26,4 +28,7 @@ public partial class T_app_moniter
     public string newv { get; set; }
 
     public long ID { get; set; }
+    public int Branch_ID { get; set; }
+    public string user_name { get; set; }
+     public virtual T_Branch Branch { get; set; }
 }

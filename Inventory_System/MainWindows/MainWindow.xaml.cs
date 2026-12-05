@@ -68,10 +68,8 @@ namespace Inventory_System.MainWindows
 
 
       
-        #region حالة القائمة والإحصاءات
-        // تُلغى إحصاءات الحصر عند إغلاق الرئيسية؛ يحتفظ التبويب المختار بمعرّف مجموعته.
-        private readonly CancellationTokenSource statisticsCancellation = new();
-        private bool statisticsLoading;
+        #region حالة القائمة الرئيسية
+        // يحتفظ التبويب المختار بمعرّف مجموعته بين تحديثات واجهة التقارير.
         private string workspaceSection = "operations";
         #endregion
 
@@ -105,7 +103,9 @@ namespace Inventory_System.MainWindows
             // يستخدم الحصر اتصال EF Core المهيّأ عند الدخول، ويمكن تمرير سياق معزول للتحقق.
             premisesData = new PremisesData(contextFactory ?? PremisesData.CreateContext);
             InitializeComponent();
-            StatisticsYear.EditValue = DateTime.Today.Year;
+            // يعرض موقع تسجيل الدخول بجوار أدوات النافذة لتمييز الفرع النشط وموقعه.
+            HeaderBranchName.Text = App.Branch_Name ?? string.Empty;
+            HeaderLocationName.Text = App.location?.Location ?? string.Empty;
            
             CommandBindings.Add(new CommandBinding(AboutSystemCommand, AboutSystem_Click));
             // تسجيل الاختصار على الرئيسية صراحة يضمن عمله مهما كان عنصر التركيز الحالي.
@@ -152,36 +152,11 @@ namespace Inventory_System.MainWindows
             ShowQuickAccessButton.Visibility = Visibility.Collapsed;
         }
 
-        #region عرض إحصاءات الحصر وإغلاقها
-        private void CloseStatistics_Click(object sender, RoutedEventArgs e)
-        {
-            StatisticsCard.Visibility = Visibility.Collapsed;
-            ShowStatisticsButton.Visibility = Visibility.Visible;
-            ShowStatisticsButton.Focus();
-        }
-
-        private async void ShowStatistics_Click(object sender, RoutedEventArgs e)
-        {
-            StatisticsCard.Visibility = Visibility.Visible;
-            ShowStatisticsButton.Visibility = Visibility.Collapsed;
-            StatisticsYear.Focus();
-            await RefreshPremisesStatisticsAsync();
-        }
-
-        private async void RefreshStatistics_Click(object sender, RoutedEventArgs e)
-        {
-            await RefreshPremisesStatisticsAsync();
-        }
-
         protected override void OnClosed(EventArgs e)
         {
-            statisticsCancellation.Cancel();
             timer.Stop();
-            statisticsCancellation.Dispose();
             base.OnClosed(e);
         }
-
-        #endregion
 
    
         private void timer_Tick(object sender, EventArgs e)
@@ -267,12 +242,12 @@ namespace Inventory_System.MainWindows
 
 
 
-        private async void MetroWindow_Loaded(object sender, RoutedEventArgs e)
+        private void MetroWindow_Loaded(object sender, RoutedEventArgs e)
         {
-            await InitializeSessionAsync();
+            InitializeSession();
         }
 
-        private async Task InitializeSessionAsync()
+        private void InitializeSession()
         {
 
 
@@ -337,8 +312,6 @@ namespace Inventory_System.MainWindows
             //report_mnue.IsEnabled = (App.appuser?.for_report == true);
             //viewo_mnue.IsEnabled = (App.appuser?.for_virwo == true);
             RefreshWorkspace();
-            // تحمّل الرئيسية مؤشرات السنة المختارة حسب صلاحية التقارير لكل نوع من المقرات.
-            await RefreshPremisesStatisticsAsync();
 
 
 
@@ -526,20 +499,18 @@ namespace Inventory_System.MainWindows
             //BringReportWindowToFront(maintenanceReportsWindow);
         }
 
-        // صلاحية تقارير الفروع مستقلة، وتُفحص أيضًا عند تنفيذ الأمر من بطاقة الوصول السريع.
-        private void BranchReportsMenu_Click(object sender, RoutedEventArgs e)
+        // يفتح بند القائمة تقارير العقارات المملوكة للفروع بعد فحص الصلاحية.
+        private void BranchOwnedReportsMenu_Click(object sender, RoutedEventArgs e)
         {
-            //if (!BranchReportsMenu.IsEnabled) return;
-            //if (branchReportsWindow is { IsLoaded: true })
-            //{
-            //    BringReportWindowToFront(branchReportsWindow);
-            //    return;
-            //}
+            if (!CanViewBranchReports()) return;
+            OpenBranchReports(Inventory_System.Premises.PremisesKind.Owned);
+        }
 
-            //branchReportsWindow = new MaintenanceReportsWindow(dbContext_Aggregated.DbContextHelper.CreateContext, true) { Owner = this };
-            //branchReportsWindow.Closed += (_, _) => branchReportsWindow = null;
-            //branchReportsWindow.Show();
-            //BringReportWindowToFront(branchReportsWindow);
+        // يفتح بند القائمة تقارير العقارات المؤجرة للفروع بعد فحص الصلاحية.
+        private void BranchRentedReportsMenu_Click(object sender, RoutedEventArgs e)
+        {
+            if (!CanViewBranchReports()) return;
+            OpenBranchReports(Inventory_System.Premises.PremisesKind.Rented);
         }
 
         private void statistics_mnue_Click(object sender, RoutedEventArgs e)

@@ -1,0 +1,344 @@
+<mah:MetroWindow x:Class="Inventory_System.Premises.OwnedWaterReportWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+    xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+    xmlns:dxp="http://schemas.devexpress.com/winfx/2008/xaml/printing"
+    xmlns:icons="http://metro.mahapps.com/winfx/xaml/iconpacks"
+    xmlns:conv="clr-namespace:Inventory_System.converts"
+    xmlns:vm="clr-namespace:Inventory_System.viewo_Model"
+    Title="تقارير فواتير المياه للمقرات المملوكة" Width="1920" Height="1080" MinWidth="1100" MinHeight="700"
+    WindowState="Maximized" ResizeMode="CanResize" WindowStartupLocation="CenterOwner"
+    ShowTitleBar="False" ShowMinButton="False" ShowMaxRestoreButton="False" ShowCloseButton="False"
+    WindowStyle="None" AllowsTransparency="True" Background="Transparent" BorderThickness="0"
+    FlowDirection="RightToLeft" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True"
+    SnapsToDevicePixels="True" dx:ThemeManager.ThemeName="Win11Light"
+    vm:RoundedWindowFrame.Enabled="True" Loaded="Window_Loaded" Closing="Window_Closing" PreviewKeyDown="Window_PreviewKeyDown">
+    <mah:MetroWindow.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="../Resources/DcmsTheme.xaml"/>
+                <ResourceDictionary Source="../Resources/MaintenanceWorkspace.xaml"/>
+                <ResourceDictionary Source="../Resources/AccessibleEditors.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <!-- توحيد خانات المرشحات وبطاقات الأوامر مع ألوان شاشة التقارير. -->
+            <Style x:Key="OwnedWater.Field" TargetType="Border">
+                <Setter Property="Background" Value="#F2F5FA"/>
+                <Setter Property="BorderBrush" Value="#C8D5E8"/>
+                <Setter Property="BorderThickness" Value="1"/>
+                <Setter Property="CornerRadius" Value="9"/>
+                <Setter Property="Padding" Value="8,2"/>
+                <Setter Property="Margin" Value="3"/>
+                <Setter Property="MinHeight" Value="56"/>
+            </Style>
+            <Style x:Key="OwnedWater.Label" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="#213F6A"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="Margin" Value="2,0,2,5"/>
+                <Setter Property="HorizontalAlignment" Value="Right"/>
+            </Style>
+            <!-- يوحّد طول ومظهر قوائم الاختيار والتاريخ داخل شريط معايير التقرير. -->
+            <Style x:Key="OwnedWater.Lookup" TargetType="dxe:ComboBoxEdit">
+                <Setter Property="ShowBorder" Value="False"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="Padding" Value="8,0"/>
+                <Setter Property="MinHeight" Value="42"/>
+                <Setter Property="FontSize" Value="15"/>
+                <Setter Property="Foreground" Value="#253A62"/>
+                <Setter Property="conv:FieldFeedback.Enabled" Value="True"/>
+                <Setter Property="Validation.ErrorTemplate" Value="{StaticResource Validation.FieldError}"/>
+            </Style>
+            <!-- يرفع التباين بين نصوص رؤوس تفاصيل العقود وخلفيتها الكحلية. -->
+            <Style x:Key="OwnedWater.ReportHeader" TargetType="dxg:GridColumnHeader">
+                <Setter Property="Background" Value="#213F6A"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="BorderBrush" Value="#55759E"/>
+                <Setter Property="BorderThickness" Value="0,0,1,1"/>
+                <Setter Property="Padding" Value="8,7"/>
+            </Style>
+            <Style x:Key="OwnedWater.CellText" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="#253A62"/>
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+                <Setter Property="TextAlignment" Value="Center"/>
+                <Setter Property="TextWrapping" Value="NoWrap"/>
+                <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                <Setter Property="Margin" Value="6,2"/>
+            </Style>
+            <Style x:Key="OwnedWater.Date" TargetType="dxe:DateEdit">
+                <Setter Property="ShowBorder" Value="False"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="Padding" Value="8,0"/>
+                <Setter Property="MinHeight" Value="42"/>
+                <Setter Property="FontSize" Value="15"/>
+                <Setter Property="Foreground" Value="#253A62"/>
+                <Setter Property="conv:FieldFeedback.Enabled" Value="True"/>
+                <Setter Property="Validation.ErrorTemplate" Value="{StaticResource Validation.FieldError}"/>
+            </Style>
+            <Style x:Key="OwnedWater.Text" TargetType="dxe:TextEdit">
+                <Setter Property="ShowBorder" Value="False"/>
+                <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="0"/>
+                <Setter Property="HorizontalContentAlignment" Value="Center"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="Padding" Value="8,0"/>
+                <Setter Property="MinHeight" Value="42"/>
+                <Setter Property="FontSize" Value="15"/>
+                <Setter Property="Foreground" Value="#253A62"/>
+                <Setter Property="conv:FieldFeedback.Enabled" Value="True"/>
+                <Setter Property="Validation.ErrorTemplate" Value="{StaticResource Validation.FieldError}"/>
+            </Style>
+        </ResourceDictionary>
+    </mah:MetroWindow.Resources>
+    <mah:MetroWindow.Flyouts>
+        <mah:FlyoutsControl>
+            <mah:Flyout x:Name="ReportTitleFlyout" Style="{StaticResource Maintenance.Flyout}">
+                <Border Style="{StaticResource Maintenance.Flyout.Card}" Width="680" Height="300">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Background="#213F6A" CornerRadius="17,17,0,0" Padding="15,12">
+                            <DockPanel FlowDirection="LeftToRight">
+                                <dx:SimpleButton DockPanel.Dock="Left" Click="CancelTitle_Click" Style="{StaticResource Dcms.WindowButton}" ToolTip="إغلاق">
+                                    <icons:PackIconMaterial Kind="Close" Width="20" Height="20"/>
+                                </dx:SimpleButton>
+                                <TextBlock Text="تسمية الكشف الحالي" Foreground="White" FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                            </DockPanel>
+                        </Border>
+                        <StackPanel Margin="18">
+                            <TextBlock Text="عنوان التقرير" Style="{StaticResource OwnedWater.Label}"/>
+                            <Border Style="{StaticResource OwnedWater.Field}">
+                                <DockPanel>
+                                    <icons:PackIconMaterial Kind="TextBoxOutline" Foreground="#3561A5" Width="20" Height="20" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                                    <dxe:TextEdit x:Name="ReportTitleInput" Style="{StaticResource OwnedWater.Text}" NullText="أدخل عنوان الكشف"/>
+                                </DockPanel>
+                            </Border>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,12,0,0">
+                                <dx:SimpleButton Click="ConfirmTitle_Click" Style="{StaticResource Dcms.PrimaryButton}" Content="متابعة للطباعة" MinWidth="150" Margin="3"/>
+                                <dx:SimpleButton Click="CancelTitle_Click" Style="{StaticResource Dcms.SecondaryButton}" Content="إلغاء" MinWidth="110" Margin="3"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+            </mah:Flyout>
+            <mah:Flyout x:Name="PrintFlyout" Style="{StaticResource Maintenance.Flyout}" IsOpenChanged="PrintFlyout_Changed">
+                <Border Style="{StaticResource Maintenance.Flyout.Card}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Background="#213F6A" CornerRadius="17,17,0,0" Padding="15,12">
+                            <DockPanel FlowDirection="LeftToRight">
+                                <dx:SimpleButton DockPanel.Dock="Left" Click="ClosePrint_Click" Style="{StaticResource Dcms.WindowButton}" ToolTip="إغلاق المعاينة">
+                                    <icons:PackIconMaterial Kind="Close" Width="20" Height="20"/>
+                                </dx:SimpleButton>
+                                <TextBlock Text="معاينة تقرير فواتير المياه" Foreground="White" FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                            </DockPanel>
+                        </Border>
+                        <dxp:DocumentPreviewControl x:Name="PrintPreview"/>
+                    </DockPanel>
+                </Border>
+            </mah:Flyout>
+        </mah:FlyoutsControl>
+    </mah:MetroWindow.Flyouts>
+    <Grid Background="#F2F5FA" Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border Grid.Row="0" Background="#213F6A" CornerRadius="16,16,0,0" Padding="18,13">
+            <DockPanel FlowDirection="LeftToRight">
+                <dx:SimpleButton DockPanel.Dock="Left" Click="Close_Click" Style="{StaticResource Dcms.WindowButton}" ToolTip="إغلاق الشاشة">
+                    <icons:PackIconMaterial Kind="Close" Width="21" Height="21"/>
+                </dx:SimpleButton>
+                <StackPanel Orientation="Horizontal" FlowDirection="RightToLeft" HorizontalAlignment="Right">
+                    <icons:PackIconMaterial Kind="FileChartOutline" Foreground="#EACD8C" Width="27" Height="27" Margin="0,0,10,0"/>
+                    <StackPanel>
+                        <TextBlock x:Name="ReportHeading" Text="تقارير فواتير المياه للمقرات المملوكة" Foreground="White" FontSize="21" FontWeight="SemiBold"/>
+                         <TextBlock Text="فواتير المياه مجمعة حسب المبنى مع التصفية بالتاريخ أو رقم العداد" Foreground="#D5E1F1" FontSize="13" Margin="0,3,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Border Grid.Row="1" Margin="0,12,0,10" Background="White" BorderBrush="#D4DFEF" BorderThickness="1" CornerRadius="14" Padding="14">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.55*"/>
+                    <ColumnDefinition Width="1.05*"/>
+                    <ColumnDefinition Width="1.05*"/>
+                    <ColumnDefinition Width="1.55*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel x:Name="BranchFilterPanel" Grid.Row="0" Grid.ColumnSpan="4" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,2,4,6"><CheckBox x:Name="BranchFilterCheck" Content="حسب الفرع" Checked="BranchFilter_Changed" Unchecked="BranchFilter_Changed" Margin="4,0,12,0" FontWeight="SemiBold"/><Border Style="{StaticResource OwnedWater.Field}" MinWidth="320"><DockPanel><icons:PackIconMaterial Kind="Domain" Foreground="#3561A5" Width="20" Height="20" VerticalAlignment="Center" Margin="0,0,7,0"/><dxe:ComboBoxEdit x:Name="BranchChoice" Style="{StaticResource OwnedWater.Lookup}" IsEnabled="False" DisplayMember="Branch" ValueMember="Branch_ID" NullText="اختر الفرع" AutoComplete="True" IncrementalFiltering="True" SelectedIndexChanged="BranchChoice_SelectionChanged"/></DockPanel></Border></StackPanel>
+                <StackPanel Grid.Row="1" Grid.Column="0" Margin="4" >
+                    <CheckBox x:Name="BuildingFilterCheck" Content="البحث بحسب المبنى" Checked="FilterCheck_Changed" Unchecked="FilterCheck_Changed"/>
+                    <Border Style="{StaticResource OwnedWater.Field}" Margin="3,10,3,3">
+                        <DockPanel>
+                            <icons:PackIconMaterial Kind="OfficeBuildingOutline" Foreground="#3561A5" Width="22" Height="22" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                            <dxe:ComboBoxEdit x:Name="PremiseChoice" Style="{StaticResource OwnedWater.Lookup}" DisplayMember="In_Location" IsTextEditable="True" IsEnabled="False"
+                            IncrementalFiltering="True" FilterCondition="StartsWith" SubstituteDisplayFilter="ArabicLookup_SubstituteDisplayFilter"
+                             ImmediatePopup="True" AutoComplete="False" ValidateOnTextInput="False" NullText="اختر المبنى"/>
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.Column="1" Margin="4,4,4,54" Grid.RowSpan="2">
+                    <CheckBox x:Name="DateFilterCheck" Content="البحث بحسب التاريخ" Checked="FilterCheck_Changed" Unchecked="FilterCheck_Changed"/>
+                    <Border Style="{StaticResource OwnedWater.Field}" Margin="3,10,3,3">
+                        <DockPanel>
+                            <icons:PackIconMaterial Kind="CalendarStart" Foreground="#3561A5" Width="20" Height="20" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                            <dxe:DateEdit x:Name="FromDate" Style="{StaticResource OwnedWater.Date}" IsEnabled="False" NullText="من تاريخ"/>
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.Column="2" Margin="4,4,4,59" Grid.RowSpan="2">
+                    <TextBlock Text="إلى تاريخ" Style="{StaticResource OwnedWater.Label}" HorizontalAlignment="Left"/>
+                    <Border Style="{StaticResource OwnedWater.Field}">
+                        <DockPanel>
+                            <icons:PackIconMaterial Kind="CalendarEnd" Foreground="#3561A5" Width="20" Height="20" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                            <dxe:DateEdit x:Name="ToDate" Style="{StaticResource OwnedWater.Date}" IsEnabled="False" NullText="إلى تاريخ"/>
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.Column="3" Margin="4,4,4,58" Grid.RowSpan="2">
+                    <CheckBox x:Name="MeterFilterCheck" Content="البحث بحسب رقم العداد" Checked="FilterCheck_Changed" Unchecked="FilterCheck_Changed"/>
+                    <Border Style="{StaticResource OwnedWater.Field}" Margin="3,10,3,3">
+                        <DockPanel>
+                            <icons:PackIconMaterial Kind="WaterOutline" Foreground="#3561A5" Width="20" Height="20" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                            <dxe:TextEdit x:Name="MeterInput" Style="{StaticResource OwnedWater.Text}" IsEnabled="False" NullText="أدخل رقم العداد"/>
+                        </DockPanel>
+                    </Border>
+                </StackPanel>
+                <DockPanel Grid.Row="2" Grid.ColumnSpan="4" Margin="4,9,4,0" LastChildFill="False">
+                    <dx:SimpleButton x:Name="SearchButton" DockPanel.Dock="Left" Click="Search_Click" Content="عرض" Style="{StaticResource Dcms.PrimaryButton}" MinWidth="130" Margin="30,3,3,3">
+                        <dx:SimpleButton.ContentTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <icons:PackIconMaterial Kind="Magnify" Width="19" Height="19" Margin="0,0,8,0"/>
+                                    <TextBlock Text="عرض" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </dx:SimpleButton.ContentTemplate>
+                    </dx:SimpleButton>
+                    <dx:SimpleButton DockPanel.Dock="Right" x:Name="PrintButton" Click="Print_Click" Content="طباعة" Style="{StaticResource Dcms.SecondaryButton}" IsEnabled="False" MinWidth="130" Margin="3">
+                        <dx:SimpleButton.ContentTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <icons:PackIconMaterial Kind="PrinterOutline" Width="19" Height="19" Margin="0,0,8,0"/>
+                                    <TextBlock Text="طباعة" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </dx:SimpleButton.ContentTemplate>
+                    </dx:SimpleButton>
+
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0">
+                        <TextBlock Text="شكل الطباعة:" Style="{StaticResource OwnedWater.Label}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <dxe:ComboBoxEdit x:Name="PrintModeChoice" Style="{StaticResource OwnedWater.Lookup}" Width="310" IsTextEditable="False" NullText="اختر شكل الطباعة"/>
+                    </StackPanel>
+                    <dx:SimpleButton DockPanel.Dock="Left" Click="Close_Click" Content="إلغاء الأمر" Style="{StaticResource Dcms.SecondaryButton}" MinWidth="145" Margin="3">
+                        <dx:SimpleButton.ContentTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <icons:PackIconMaterial Kind="Logout" Width="19" Height="19" Margin="0,0,8,0"/>
+                                    <TextBlock Text="إلغاء الأمر" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </dx:SimpleButton.ContentTemplate>
+                    </dx:SimpleButton>
+                </DockPanel>
+            </Grid>
+        </Border>
+        <Border Grid.Row="2" Background="White" BorderBrush="#D4DFEF" BorderThickness="1" CornerRadius="14" Padding="8">
+            <!-- يستخدم مزود الأتمتة الآمن الموجود بالمشروع لتفادي استثناء DevExpress عند فحص تركيز رؤوس الأعمدة. -->
+            <vm:AccessibleGridControl x:Name="WaterGrid" AutoGenerateColumns="None" AllowColumnMRUFilterList="False" AllowMRUFilterList="False">
+                <dxg:GridControl.View>
+                    <!-- صفوف الجدول الرئيسي تمثل المباني وتفتح تفاصيل عقود كل مبنى أسفلها. -->
+                    <dxg:TableView x:Name="WaterView" ShowGroupPanel="False" ShowIndicator="False" ShowColumnHeaders="False"
+                        ShowDetailButtons="True" AlternateRowBackground="#F2F6FC" AutoWidth="True" RowMinHeight="58" NavigationStyle="Row"/>
+                </dxg:GridControl.View>
+                <dxg:GridControl.Columns>
+                    <!-- يجعل الفرع أول مستوى تجميع في تقرير الفروع قبل مجموعات المباني. -->
+                    <dxg:GridColumn FieldName="BranchName" Header="الفرع" GroupIndex="0" Visible="False" AllowGrouping="True"/>
+                    <dxg:GridColumn FieldName="BuildingId" Header="المبنى" Width="*" MinWidth="700" HorizontalHeaderContentAlignment="Center">
+                        <dxg:GridColumn.CellTemplate>
+                            <DataTemplate>
+                                <Border Background="#EAF1FA" BorderBrush="#B7CBE6" BorderThickness="1" CornerRadius="9" Padding="12,8" Margin="4">
+                                    <DockPanel FlowDirection="RightToLeft">
+                                        <icons:PackIconMaterial Kind="OfficeBuildingOutline" Width="22" Height="22" Foreground="#3561A5" Margin="0,0,0,0"/>
+                                        <TextBlock Foreground="#213F6A" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8,0,0,0">
+                                            <Run Text="المبنى: "/><Run Text="{Binding RowData.Row.Name, Mode=OneWay}" FontWeight="Bold"/>
+                                        </TextBlock>
+                                        <Border Background="#D9E6F6" CornerRadius="12" Padding="10,4" Margin="12,0,0,0" DockPanel.Dock="Left">
+                                            <TextBlock Foreground="#213F6A" FontWeight="SemiBold">
+                                                <Run Text="عدد الفواتير: "/><Run Text="{Binding RowData.Row.InvoiceCount, Mode=OneWay}"/>
+                                            </TextBlock>
+                                        </Border>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </dxg:GridColumn.CellTemplate>
+                    </dxg:GridColumn>
+                </dxg:GridControl.Columns>
+                <dxg:GridControl.DetailDescriptor>
+                    <dxg:DataControlDetailDescriptor ItemsSourcePath="Invoices" Margin="8,0,8,10">
+                        <dxg:DataControlDetailDescriptor.DataControl>
+                            <dxg:GridControl AutoGenerateColumns="None" SelectionMode="Row" AllowColumnMRUFilterList="False" AllowMRUFilterList="False">
+                                <dxg:GridControl.View>
+                                    <!-- تكرار رؤوس الأعمدة داخل كل تفاصيل، مباشرة بعد صف المبنى. -->
+                                    <dxg:TableView AllowEditing="False" ShowGroupPanel="False" ShowIndicator="False" ShowColumnHeaders="True"
+                                        ColumnHeaderStyle="{StaticResource OwnedWater.ReportHeader}" ShowHorizontalLines="True"
+                                        ShowVerticalLines="True" AlternateRowBackground="#F2F6FC" AutoWidth="True" RowMinHeight="40"
+                                        HeaderPanelMinHeight="42" HeaderHorizontalAlignment="Center" NavigationStyle="Row"/>
+                                </dxg:GridControl.View>
+                                <dxg:GridControl.Columns>
+                                    <dxg:GridColumn FieldName="InvoiceNumber" Header="رقم الفاتورة" Width="1*" MinWidth="150" HorizontalHeaderContentAlignment="Center">
+                                        <dxg:GridColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Value}" Style="{StaticResource OwnedWater.CellText}"/></DataTemplate></dxg:GridColumn.CellTemplate>
+                                    </dxg:GridColumn>
+                                    <dxg:GridColumn FieldName="MeterNumber" Header="رقم العداد" Width="0.9*" MinWidth="130" HorizontalHeaderContentAlignment="Center">
+                                        <dxg:GridColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Value}" Style="{StaticResource OwnedWater.CellText}"/></DataTemplate></dxg:GridColumn.CellTemplate>
+                                    </dxg:GridColumn>
+                                    <dxg:GridColumn FieldName="CurrentReading" Header="القراءة الحالية" Width="1*" MinWidth="140" HorizontalHeaderContentAlignment="Center">
+                                        <dxg:GridColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Value, StringFormat=N3}" Style="{StaticResource OwnedWater.CellText}"/></DataTemplate></dxg:GridColumn.CellTemplate>
+                                    </dxg:GridColumn>
+                                    <dxg:GridColumn FieldName="InvoiceAmount" Header="قيمة الفاتورة" Width="1*" MinWidth="140" HorizontalHeaderContentAlignment="Center">
+                                        <dxg:GridColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Value, StringFormat=N3}" Style="{StaticResource OwnedWater.CellText}"/></DataTemplate></dxg:GridColumn.CellTemplate>
+                                    </dxg:GridColumn>
+                                    <dxg:GridColumn FieldName="DebtValue" Header="الدين المسجل" Width="1*" MinWidth="140" HorizontalHeaderContentAlignment="Center">
+                                        <dxg:GridColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Value, StringFormat=N3}" Style="{StaticResource OwnedWater.CellText}"/></DataTemplate></dxg:GridColumn.CellTemplate>
+                                    </dxg:GridColumn>
+                                    <dxg:GridColumn FieldName="DateText" Header="تاريخ الفاتورة" Width="1*" MinWidth="145" HorizontalHeaderContentAlignment="Center">
+                                        <dxg:GridColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Value}" Style="{StaticResource OwnedWater.CellText}" FlowDirection="LeftToRight"/></DataTemplate></dxg:GridColumn.CellTemplate>
+                                    </dxg:GridColumn>
+                                    <dxg:GridColumn FieldName="FromDateText" Header="من تاريخ" Width="1*" MinWidth="145" HorizontalHeaderContentAlignment="Center">
+                                        <dxg:GridColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Value}" Style="{StaticResource OwnedWater.CellText}" FlowDirection="LeftToRight"/></DataTemplate></dxg:GridColumn.CellTemplate>
+                                    </dxg:GridColumn>
+                                    <dxg:GridColumn FieldName="ToDateText" Header="إلى تاريخ" Width="1*" MinWidth="145" HorizontalHeaderContentAlignment="Center">
+                                        <dxg:GridColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Value}" Style="{StaticResource OwnedWater.CellText}" FlowDirection="LeftToRight"/></DataTemplate></dxg:GridColumn.CellTemplate>
+                                    </dxg:GridColumn>
+                                </dxg:GridControl.Columns>
+                            </dxg:GridControl>
+                        </dxg:DataControlDetailDescriptor.DataControl>
+                    </dxg:DataControlDetailDescriptor>
+                </dxg:GridControl.DetailDescriptor>
+            </vm:AccessibleGridControl>
+        </Border>
+        <TextBlock Grid.Row="3" x:Name="StatusText" Text="فعّل مرشحات المبنى أو التاريخ أو رقم العداد، أو اتركها غير مفعلة لعرض جميع فواتير المياه مجمعة حسب المبنى." Foreground="#64748B" Margin="8,7"/>
+    </Grid>
+</mah:MetroWindow>
+
+
+
+

@@ -38,7 +38,11 @@ namespace Inventory_System.viewo_Model
 
                     _ItemsSource.GetQueryable += (sender, e) => {
                         var context = new Cont_maintContext(DbContextHelper.Options);
-                        e.QueryableSource = context.T_Inventory_Locations.Include(k=> k.T_OwnedPremises).OrderBy(k => k.In_Location).AsNoTracking();
+                        // مصدر الجدول يعرض المباني المملوكة التابعة للفرع والموقع الحاليين فقط.
+                        e.QueryableSource = context.T_Inventory_Locations
+                            .Where(k => k.types == 1 && k.Branch_ID == App.location.Branch_ID
+                                && k.Location_ID == App.location.Location_ID && k.Location == App.location.Location)
+                            .Include(k => k.T_OwnedPremises).OrderBy(k => k.In_Location).AsNoTracking();
                     };
                 }
                 return _ItemsSource;
@@ -55,7 +59,11 @@ namespace Inventory_System.viewo_Model
                  App.ConnectionString
              );
                     var context = new Cont_maintContext(DbContextHelper.Options);
-                    _listing = context.T_Inventory_Locations.Select(item => new { In_Location_ID = item.In_Location_ID, Build = item.In_Location, Location_ID = item.Location_ID, Location = item.Location }).ToArray();
+                    // قائمة الاقتراحات المستخدمة في شاشة المباني تتبع نطاق الجلسة أيضًا.
+                    _listing = context.T_Inventory_Locations.Where(item => item.types == 1
+                        && item.Branch_ID == App.location.Branch_ID && item.Location_ID == App.location.Location_ID
+                        && item.Location == App.location.Location)
+                        .Select(item => new { In_Location_ID = item.In_Location_ID, Build = item.In_Location, Location_ID = item.Location_ID, Location = item.Location }).ToArray();
 
                 }
                 return _listing;
@@ -89,15 +97,15 @@ namespace Inventory_System.viewo_Model
             // التحقق من ارتباط المبني بالمستندات
             // منع الحذف إذا كان المقر مرتبطًا بمستندات أو تأمين أو فواتير أو عقود.
             bool exists =
-                context.T_OwnedPremises_Documents.Any(x => x.T_OwnedPremise.In_Location_ID == key) ||
-                context.T_OwnedPremises_Insucs.Any(x => x.T_OwnedPremise.In_Location_ID == key) ||
-                context.T_OwnedPremises_Phones.Any(x => x.T_OwnedPremise.In_Location_ID == key) ||
-                context.T_OwnedPremises_Powers.Any(x => x.T_OwnedPremise.In_Location_ID == key) ||
-                context.T_OwnedPremises_Serivecs.Any(x => x.T_OwnedPremise.In_Location_ID == key) ||
-                context.T_OwnedPremises_Waters.Any(x => x.T_OwnedPremise.In_Location_ID == key) ||
-                context.T_OwnedPremises_Contrects.Any(x => x.T_OwnedPremise.In_Location_ID == key) ||
-                  context.T_Phones_Buildings.Any(x => x.T_Inventory_Location.In_Location_ID == key) ||
-                    context.T_Furnitures.Any(x => x.T_Inventory_Location.In_Location_ID == key);
+                context.T_OwnedPremises_Documents.Any(x => x.T_OwnedPremise.In_Location_ID == key && x.Branch_ID == App.location.Branch_ID && x.Location_ID == App.location.Location_ID && x.Location == App.location.Location) ||
+                context.T_OwnedPremises_Insucs.Any(x => x.T_OwnedPremise.In_Location_ID == key && x.Branch_ID == App.location.Branch_ID && x.Location_ID == App.location.Location_ID && x.Location == App.location.Location) ||
+                context.T_OwnedPremises_Phones.Any(x => x.T_OwnedPremise.In_Location_ID == key && x.Branch_ID == App.location.Branch_ID && x.Location_ID == App.location.Location_ID && x.Location == App.location.Location) ||
+                context.T_OwnedPremises_Powers.Any(x => x.T_OwnedPremise.In_Location_ID == key && x.Branch_ID == App.location.Branch_ID && x.Location_ID == App.location.Location_ID && x.Location == App.location.Location) ||
+                context.T_OwnedPremises_Serivecs.Any(x => x.T_OwnedPremise.In_Location_ID == key && x.Branch_ID == App.location.Branch_ID && x.Location_ID == App.location.Location_ID && x.Location == App.location.Location) ||
+                context.T_OwnedPremises_Waters.Any(x => x.T_OwnedPremise.In_Location_ID == key && x.Branch_ID == App.location.Branch_ID && x.Location_ID == App.location.Location_ID && x.Location == App.location.Location) ||
+                context.T_OwnedPremises_Contrects.Any(x => x.T_OwnedPremise.In_Location_ID == key && x.Branch_ID == App.location.Branch_ID && x.Location_ID == App.location.Location_ID && x.Location == App.location.Location) ||
+                context.T_Phones_Buildings.Any(x => x.T_Inventory_Location.In_Location_ID == key && x.T_Inventory_Location.Branch_ID == App.location.Branch_ID && x.T_Inventory_Location.Location_ID == App.location.Location_ID && x.T_Inventory_Location.Location == App.location.Location) ||
+                context.T_Furnitures.Any(x => x.T_Inventory_Location.In_Location_ID == key && x.Branch_ID == App.location.Branch_ID && x.Location_ID == App.location.Location_ID && x.Location == App.location.Location);
             if (exists)
             {
                 ApplicationThemeHelper.ApplicationThemeName = "Win11Light";

@@ -210,6 +210,13 @@ public partial class Cont_maintContext : DbContext
                 .HasForeignKey(d => new { d.Location, d.Location_ID, d.Branch_ID })
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_T_Inventory_Locations_T_Locations");
+
+            // يربط سجل المقر المؤجر بالموقع على المفتاح المركب نفسه المستخدم للمملوك.
+            entity.HasOne(d => d.T_RentalPremise).WithOne(p => p.T_Inventory_Location)
+                .HasForeignKey<T_RentalPremise>(d => new { d.In_Location_ID, d.Branch_ID, d.Location_ID, d.Location })
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_T_RentalPremises_T_Inventory_Locations");
+
         });
 
         modelBuilder.Entity<T_Location>(entity =>
@@ -223,6 +230,7 @@ public partial class Cont_maintContext : DbContext
                 .HasForeignKey(d => d.Branch_ID)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("FK_T_Locations_T_Branch");
+
         });
 
         modelBuilder.Entity<T_Manage>(entity =>
@@ -257,6 +265,10 @@ public partial class Cont_maintContext : DbContext
             entity.Property(e => e.User_Nam)
                 .IsRequired()
                 .HasMaxLength(50);
+            entity.HasOne(d => d.Locations).WithMany(p => p.T_Observers)
+                .HasForeignKey(d => new { d.Location, d.Location_ID, d.Branch_ID })
+               
+                .HasConstraintName("FK_T_Observer_T_Locations");
         });
 
         modelBuilder.Entity<T_OwnedPremise>(entity =>
@@ -722,6 +734,10 @@ public partial class Cont_maintContext : DbContext
             entity.Property(e => e.User_Name)
                 .IsRequired()
                 .HasMaxLength(50);
+            entity.HasOne(d => d.Branch).WithMany(p => p.T_SystemUsers)
+               .HasForeignKey(d => d.Branch_ID)
+               .OnDelete(DeleteBehavior.ClientSetNull)
+               .HasConstraintName("FK_T_SystemUser_T_Branch");
         });
 
         modelBuilder.Entity<T_app_moniter>(entity =>
@@ -731,6 +747,10 @@ public partial class Cont_maintContext : DbContext
             entity.Property(e => e.fname)
                 .HasMaxLength(50)
                 .IsFixedLength();
+            entity.HasOne(d => d.Branch).WithMany(p => p.T_app_moniters)
+                .HasForeignKey(d => d.Branch_ID)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_T_app_moniter_T_Branch");
         });
 
         modelBuilder.Entity<T_furniture_Class>(entity =>

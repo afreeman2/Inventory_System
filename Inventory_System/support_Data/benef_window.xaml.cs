@@ -52,8 +52,10 @@ namespace Inventory_System.support_Data
 
             using var context = new Cont_maintContext(DbContextHelper.Options);
 
-            if (App._listbenef == null)
-                App._listbenef = new ObservableCollection<T_Benef>(await context.T_Benefs.OrderBy(k => k.Benef).ToListAsync());
+            // إعادة تحميل قائمة المستفيدين بنطاق الجلسة تمنع تسرب بيانات المواقع الأخرى.
+            App._listbenef = new ObservableCollection<T_Benef>(await context.T_Benefs.Where(k => k.Branch_ID == App.location.Branch_ID
+                && k.Location_ID == App.location.Location_ID && k.Location == App.location.Location)
+                .OrderBy(k => k.Benef).ToListAsync());
            
           
             TxtName.Focus();
@@ -104,7 +106,8 @@ namespace Inventory_System.support_Data
 
             using var context = new Cont_maintContext(DbContextHelper.Options);
 
-            var names = context.T_Benefs
+            var names = context.T_Benefs.Where(x => x.Branch_ID == App.location.Branch_ID
+                    && x.Location_ID == App.location.Location_ID && x.Location == App.location.Location)
                 .AsNoTracking()
                 .Select(x => x.Benef)
                 .ToList();
@@ -125,7 +128,9 @@ namespace Inventory_System.support_Data
 
             using var context = new Cont_maintContext(DbContextHelper.Options);
 
-            var names = context.T_Benefs.Where(k => k.Benef_ID != ((T_Benef)((ReadonlyThreadSafeProxyForObjectFromAnotherThread)Benef_List.SelectedItem).OriginalRow).Benef_ID)
+            var names = context.T_Benefs.Where(k => k.Branch_ID == App.location.Branch_ID
+                    && k.Location_ID == App.location.Location_ID && k.Location == App.location.Location
+                    && k.Benef_ID != ((T_Benef)((ReadonlyThreadSafeProxyForObjectFromAnotherThread)Benef_List.SelectedItem).OriginalRow).Benef_ID)
                 .AsNoTracking()
                 .Select(x => x.Benef)
                 .ToList();
@@ -352,7 +357,10 @@ namespace Inventory_System.support_Data
                 int selectedId = ((T_Benef)((ReadonlyThreadSafeProxyForObjectFromAnotherThread)Benef_List.SelectedItem).OriginalRow).Benef_ID;
                 await using var transaction = await context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
 
-                T_Benef t = await context.T_Benefs.SingleAsync(type => type.Benef_ID == selectedId);
+                // يمنع التعديل خارج نطاق الفرع والموقع الحاليين عند تكرار رقم المستفيد.
+                T_Benef t = await context.T_Benefs.SingleAsync(type => type.Benef_ID == selectedId
+                    && type.Branch_ID == App.location.Branch_ID && type.Location_ID == App.location.Location_ID
+                    && type.Location == App.location.Location);
                 t.Benef = name;
 
                 App._listbenef.SingleOrDefault(k => k.Benef_ID == t.Benef_ID).Benef = t.Benef;

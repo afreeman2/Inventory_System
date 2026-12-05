@@ -38,7 +38,10 @@ namespace Inventory_System.viewo_Model
 
                     _ItemsSource.GetQueryable += (sender, e) => {
                         var context = new Cont_maintContext(DbContextHelper.Options);
-                        e.QueryableSource = context.T_Benefs.OrderBy(k => k.Benef).AsNoTracking();
+                        // مصدر جدول المستفيدين مقيد بفرع وموقع المستخدم الحاليين.
+                        e.QueryableSource = context.T_Benefs.Where(k => k.Branch_ID == App.location.Branch_ID
+                            && k.Location_ID == App.location.Location_ID && k.Location == App.location.Location)
+                            .OrderBy(k => k.Benef).AsNoTracking();
                     };
                 }
                 return _ItemsSource;
@@ -55,7 +58,10 @@ namespace Inventory_System.viewo_Model
                  App.ConnectionString
              );
                     var context = new Cont_maintContext(DbContextHelper.Options);
-                    _listing = context.T_Benefs.Select(item => new { Benef_ID = item.Benef_ID, Build = item.Benef, Location_ID = item.Location_ID, Location = item.Location }).ToArray();
+                    // تقتصر اقتراحات البحث على نفس نطاق بيانات الشاشة.
+                    _listing = context.T_Benefs.Where(item => item.Branch_ID == App.location.Branch_ID
+                        && item.Location_ID == App.location.Location_ID && item.Location == App.location.Location)
+                        .Select(item => new { Benef_ID = item.Benef_ID, Build = item.Benef, Location_ID = item.Location_ID, Location = item.Location }).ToArray();
 
                 }
                 return _listing;
@@ -88,8 +94,12 @@ namespace Inventory_System.viewo_Model
             using var context = new Cont_maintContext(DbContextHelper.Options);
             // التحقق من ارتباط المبني بالمستندات
             // منع الحذف إذا كان المقر مرتبطًا بمستندات أو تأمين أو فواتير أو عقود.
-            bool exists =
-                context.T_OwnedPremises_Contrects.Any(x => x.Benef_ID == key);
+            bool exists = context.T_OwnedPremises_Contrects.Any(x => x.Benef_ID == key
+                    && x.Branch_ID == App.location.Branch_ID && x.Location_ID == App.location.Location_ID
+                    && x.Location == App.location.Location)
+                || context.T_RentalPremises_Contrects.Any(x => x.Benef_ID == key
+                    && x.Branch_ID == App.location.Branch_ID && x.Location_ID == App.location.Location_ID
+                    && x.Location == App.location.Location);
             if (exists)
             {
                 ApplicationThemeHelper.ApplicationThemeName = "Win11Light";

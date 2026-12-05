@@ -6,11 +6,25 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <!-- بيانات الإصدار التي تظهر ضمن خصائص الملف التنفيذي وتُضمَّن مع التجميعة. -->
+    <AssemblyTitle>منظومة الحصر</AssemblyTitle>
+    <Product>منظومة الحصر</Product>
+    <Company>صندوق الضمان الاجتماعي 2027</Company>
+    <Description>منظومة الحصر</Description>
+    <Copyright>© 2027 صندوق الضمان الاجتماعي</Copyright>
+    <Version>3.0.0.0</Version>
+    <AssemblyVersion>3.0.0.0</AssemblyVersion>
+    <FileVersion>3.0.0.0</FileVersion>
+    <InformationalVersion>3.0.0.0</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <!-- أيقونة حصر المقرات تظهر لأيقونة التطبيق في Windows. -->
+    <ApplicationIcon>Resources\InventorySystem.ico</ApplicationIcon>
     <Platforms>AnyCPU;x64</Platforms>
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="MainWindows\MainWindow.Accounts.cs" />
+    <AssemblyMetadata Include="Designer" Value="إدارة تقنية المعلومات - م. فرج العوامي" />
+    <AssemblyMetadata Include="Owner" Value="صندوق الضمان الاجتماعي 2027" />
   </ItemGroup>
 
   <ItemGroup>
@@ -40,6 +54,13 @@
     </Resource>
     <!-- شعار النافذة باسم مسار آمن لاستخدامه كأيقونة WPF. -->
     <Resource Include="Resources\SsfLogo-transparent.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <!-- نسخة PNG لعرض علامة المنظومة داخل الواجهات مع إبقاء شعار المؤسسة مستقلًا. -->
+    <Resource Include="Resources\InventorySystem.png">
+      <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+    </Resource>
+    <Resource Include="Resources\InventorySystem.ico">
       <CopyToOutputDirectory>Never</CopyToOutputDirectory>
     </Resource>
   </ItemGroup>
@@ -80,13 +101,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="MainWindows\MainWindow.Accounts.cs" />
-    <!-- نحفظ القالبين ضمن المصدر وننقلهما إلى مجلد التقارير في البناء والنشر. -->
-    <None Update="reports\Templates\*.repx">
-      <TargetPath>Reports\%(Filename)%(Extension)</TargetPath>
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-    </None>
     <!-- يرافق سكربت الحقول النسخة المنشورة لتحديث نسخ قواعد البيانات الأخرى عند نقل البرنامج. -->
     <None Update="Archive\2026-11-23-archive-fields.sql">
       <TargetPath>Database\2026-11-23-archive-fields.sql</TargetPath>

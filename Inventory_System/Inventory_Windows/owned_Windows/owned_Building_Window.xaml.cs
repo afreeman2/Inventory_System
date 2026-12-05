@@ -48,8 +48,11 @@ namespace Inventory_System.Inventory_Windows.owned_Windows
 
             using var context = new Cont_maintContext(DbContextHelper.Options);
 
-            if (App._listbuilding == null)
-                App._listbuilding = new ObservableCollection<T_Inventory_Location>(await context.T_Inventory_Locations.Include(k=> k.T_OwnedPremises).OrderBy(k => k.In_Location).ToListAsync());
+            // تحميل القائمة من جديد يمنع بقاء بيانات فرع سابق في الذاكرة.
+            App._listbuilding = new ObservableCollection<T_Inventory_Location>(await context.T_Inventory_Locations
+                .Where(k => k.types == 1 && k.Branch_ID == App.location.Branch_ID
+                    && k.Location_ID == App.location.Location_ID && k.Location == App.location.Location)
+                .Include(k => k.T_OwnedPremises).OrderBy(k => k.In_Location).ToListAsync());
 
 
             TxtName.Focus();
@@ -100,7 +103,9 @@ namespace Inventory_System.Inventory_Windows.owned_Windows
 
             using var context = new Cont_maintContext(DbContextHelper.Options);
 
-            var names = context.T_Inventory_Locations
+            var names = context.T_Inventory_Locations.Where(x => x.types == 1
+                    && x.Branch_ID == App.location.Branch_ID && x.Location_ID == App.location.Location_ID
+                    && x.Location == App.location.Location)
                 .AsNoTracking()
                 .Select(x => x.In_Location)
                 .ToList();
@@ -121,7 +126,10 @@ namespace Inventory_System.Inventory_Windows.owned_Windows
 
             using var context = new Cont_maintContext(DbContextHelper.Options);
 
-            var names = context.T_Inventory_Locations.Where(k => k.In_Location_ID != ((T_Inventory_Location)((ReadonlyThreadSafeProxyForObjectFromAnotherThread)Benef_List.SelectedItem).OriginalRow).In_Location_ID)
+            var names = context.T_Inventory_Locations.Where(k => k.types == 1
+                    && k.Branch_ID == App.location.Branch_ID && k.Location_ID == App.location.Location_ID
+                    && k.Location == App.location.Location
+                    && k.In_Location_ID != ((T_Inventory_Location)((ReadonlyThreadSafeProxyForObjectFromAnotherThread)Benef_List.SelectedItem).OriginalRow).In_Location_ID)
                 .AsNoTracking()
                 .Select(x => x.In_Location)
                 .ToList();
@@ -420,7 +428,10 @@ namespace Inventory_System.Inventory_Windows.owned_Windows
                 int selectedId = ((T_Inventory_Location)((ReadonlyThreadSafeProxyForObjectFromAnotherThread)Benef_List.SelectedItem).OriginalRow).In_Location_ID;
                 await using var transaction = await context.Database.BeginTransactionAsync(System.Data.IsolationLevel.Serializable);
 
-                T_Inventory_Location t = await context.T_Inventory_Locations.SingleAsync(type => type.In_Location_ID == selectedId);
+                // يتحقق التعديل من المفتاح المركب حتى لا يصل إلى سجل فرع آخر.
+                T_Inventory_Location t = await context.T_Inventory_Locations.SingleAsync(type => type.In_Location_ID == selectedId
+                    && type.types == 1 && type.Branch_ID == App.location.Branch_ID
+                    && type.Location_ID == App.location.Location_ID && type.Location == App.location.Location);
                 t.In_Location = name;
                 t.Address = Txtadress_update.Text;
                 App._listbuilding.SingleOrDefault(k => k.In_Location_ID == t.In_Location_ID).Address = t.Address;

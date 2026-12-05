@@ -107,11 +107,29 @@ public sealed class ArchiveStore(Cont_maintContext db, ServiceScope scope, int t
             // الجدول المملوك بلا FK؛ نحذف الأبناء صراحة في النوعين قبل حذف الألبوم.
             if (Owned)
             {
+                var childIds = await db.T_Sub_Docs.Where(x => x.Doc_ID == id).Select(x => x.id).ToListAsync();
+                var albumTitle = await OwnedAlbums.Where(x => x.Document_ID == id).Select(x => x.Tit).SingleAsync();
+                db.T_Observers.AddRange(childIds.Select(childId => Cont_maintContext.CreateManualObserverRecord(
+                    3, "T_Sub_Docs", childId, "id", childId.ToString(), null, $"حذف مستند من الألبوم {id}",
+                    recordName: albumTitle)));
+                db.T_Observers.Add(Cont_maintContext.CreateManualObserverRecord(
+                    3, "T_OwnedPremises_Document", id, "Tit", albumTitle, null, "حذف ألبوم مستندات",
+                    recordName: albumTitle));
+                await db.SaveChangesAsync();
                 await db.T_Sub_Docs.Where(x => x.Doc_ID == id).ExecuteDeleteAsync();
                 await OwnedAlbums.Where(x => x.Document_ID == id).ExecuteDeleteAsync();
             }
             else
             {
+                var childIds = await db.T_Sub_Doc_rentals.Where(x => x.Doc_ID == id).Select(x => x.id).ToListAsync();
+                var albumTitle = await RentedAlbums.Where(x => x.Document_ID == id).Select(x => x.Tit).SingleAsync();
+                db.T_Observers.AddRange(childIds.Select(childId => Cont_maintContext.CreateManualObserverRecord(
+                    3, "T_Sub_Doc_rental", childId, "id", childId.ToString(), null, $"حذف مستند من الألبوم {id}",
+                    recordName: albumTitle)));
+                db.T_Observers.Add(Cont_maintContext.CreateManualObserverRecord(
+                    3, "T_RentalPremises_Document", id, "Tit", albumTitle, null, "حذف ألبوم مستندات",
+                    recordName: albumTitle));
+                await db.SaveChangesAsync();
                 await db.T_Sub_Doc_rentals.Where(x => x.Doc_ID == id).ExecuteDeleteAsync();
                 await RentedAlbums.Where(x => x.Document_ID == id).ExecuteDeleteAsync();
             }

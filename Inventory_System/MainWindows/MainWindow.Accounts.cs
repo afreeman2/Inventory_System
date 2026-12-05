@@ -1,88 +1,52 @@
-﻿using Inventory_System.Accounts;
+using Inventory_System.Accounts;
 using Inventory_System.Dashboard;
-
+using Inventory_System.Models;
 using System.Windows;
-using System.Windows.Input;
-using System.Windows.Threading;
-namespace Inventory_System.MainWindows
+
+namespace Inventory_System.MainWindows;
+
+public partial class MainWindow
 {
-    public partial class MainWindow
-{
-        #region أوامر الإعدادات واختصاراتها
-        public static readonly RoutedUICommand ChangePasswordCommand = new("تغيير كلمة المرور", nameof(ChangePasswordCommand), typeof(MainWindow));
-        private bool openingAccountWindow;
+    #region التحقق من صلاحيات الحسابات
+    // لا يفتح إدارة الحسابات إلا مستخدم نشط يحمل صلاحية إدارة المستخدمين.
+    private static T_SystemUser? AccountWorkspaceUser =>
+        (App.appuser ?? App.login_user) is { st: not false } user ? user : null;
 
-        // تصل أزرار الإعدادات وF10 وF11 إلى أوامر الرئيسية نفسها عبر WPF.
-        private void InitializeAccountCommands()
+    private static bool CanManageUserAccounts() => AccountWorkspaceUser?.foruser == true;
+    private static bool CanChangeOwnPassword() => AccountWorkspaceUser is not null;
+    #endregion
+
+    #region فتح إدارة المستخدمين وتغيير كلمة المرور
+    // يفتح نافذة المستخدمين ويعيد تحديث عنوان الحساب وقائمة الإعدادات بعد إغلاقها.
+    private void OpenUsersWindow()
+    {
+        if (!CanManageUserAccounts()) return;
+        // يخفي أزرار نافذة الرئيسية خلف شاشة المستخدمين كي لا تظهر كأزرار أصلية فوق اللوحة.
+        var closeVisibility = CloseWindowButton.Visibility;
+        var maximizeVisibility = MaximizeWindowButton.Visibility;
+        var minimizeVisibility = MinimizeWindowButton.Visibility;
+        CloseWindowButton.Visibility = Visibility.Collapsed;
+        MaximizeWindowButton.Visibility = Visibility.Collapsed;
+        MinimizeWindowButton.Visibility = Visibility.Collapsed;
+        try
         {
-            CommandBindings.Add(new CommandBinding(OpenUsersCommand, OpenUsers_Executed,
-                (_, args) => { args.CanExecute = WorkspaceUser?.foruser == true; args.Handled = true; }));
-            CommandBindings.Add(new CommandBinding(ChangePasswordCommand, ChangePassword_Executed,
-                (_, args) => { args.CanExecute = WorkspaceUser is not null; args.Handled = true; }));
-            InputBindings.Add(new KeyBinding(OpenUsersCommand, Key.F10, ModifierKeys.None));
-            InputBindings.Add(new KeyBinding(ChangePasswordCommand, Key.F11, ModifierKeys.None));
+            new UsersWindow { Owner = this }.ShowDialog();
         }
-        #endregion
-
-        #region فتح واجهات الحساب بعد انتهاء حدث الإدخال
-        private void OpenUsers_Executed(object sender, ExecutedRoutedEventArgs e)
+        finally
         {
-            if (WorkspaceUser?.foruser != true)
-            {
-                UiMessages.Show(this, OpenUsersCommand.Text, "يتطلب فتح إدارة المستخدمين صلاحية إدارة المستخدمين.", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            OpenAccountWindow(OpenUsersCommand.Text, () => new UsersWindow(), () =>
-            {
-                // قد يغيّر مدير الحسابات اسمه أو صلاحية إنهاء الصيانة أثناء وجوده في النافذة.
-                lus.Text = App.usname;
-
-                RefreshWorkspace();
-            });
+            CloseWindowButton.Visibility = closeVisibility;
+            MaximizeWindowButton.Visibility = maximizeVisibility;
+            MinimizeWindowButton.Visibility = minimizeVisibility;
         }
-
-        private void ChangePassword_Executed(object sender, ExecutedRoutedEventArgs e)
-        {
-            if (WorkspaceUser is null)
-            {
-                UiMessages.Show(this, ChangePasswordCommand.Text, "سجّل الدخول أولًا لتغيير كلمة المرور.", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
-            }
-
-            OpenAccountWindow(ChangePasswordCommand.Text, () => new Password_Change());
-        }
-
-        // ننهي مسار النقرة أو الاختصار قبل بدء الحوار، ونمنع تكرار الفتح مع النقر السريع.
-        private void OpenAccountWindow(string title, Func<Window> createWindow, Action? onClosed = null)
-        {
-            T_SystemUser this_us = null;
-            if (openingAccountWindow) return;
-            openingAccountWindow = true;
-            _ = Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
-            {
-                try
-                {
-                    this_us = (T_SystemUser)cboUserFullName.SelectedItem;
-                    App.usname = cboUserFullName.Text;
-                    App.login_user = this_us;
-                    App.appuser = this_us;
-                    if (!IsVisible) return;
-                    var window = createWindow();
-                    window.Owner = this;
-                    window.ShowDialog();
-                    onClosed?.Invoke();
-                }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Trace.TraceError("تعذّر فتح واجهة الحساب: {0} ({1})", title, ex.GetType().Name);
-                    UiMessages.Show(this, title, "تعذّر فتح النافذة. أعد المحاولة من الإعدادات.", MessageBoxButton.OK, MessageBoxImage.Error);
-                }
-                finally { openingAccountWindow = false; }
-            }));
-        }
-        #endregion
-
+        lus.Text = App.usname ?? string.Empty;
+        RefreshWorkspace();
     }
 
+    // يفتح نموذج تغيير كلمة مرور الحساب الحالي بعد التأكد من استمرار الجلسة.
+    private void OpenPasswordChangeWindow()
+    {
+        if (!CanChangeOwnPassword()) return;
+        new Password_Change { Owner = this }.ShowDialog();
+    }
+    #endregion
 }

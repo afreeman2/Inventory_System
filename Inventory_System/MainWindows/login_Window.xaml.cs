@@ -29,27 +29,83 @@ namespace Inventory_System.MainWindows
             Height = Math.Min(Height, SystemParameters.WorkArea.Height - 24);
             MinHeight = Math.Min(MinHeight, Height);
         }
-        // تحمّل حسابات الدخول النشطة واسم الفرع قبل عرض القائمة.
-        private async Task LoadUsersAsync()
+        // يحمل الفروع أولًا حتى يختار المستخدم فرعه قبل عرض الحسابات التابعة له.
+        private async Task LoadBranchesAsync()
         {
             DbContextHelper.InitOptions(App.ConnectionString);
             await using var db = new Cont_maintContext(DbContextHelper.Options!);
+            var branches = await db.T_Branches.AsNoTracking()
+                .Where(branch => branch.st == true).OrderBy(branch => branch.Branch).ToListAsync();
+            cboBranch.ItemsSource = branches;
+            cboBranch.Focus();
+        }
 
-            // يحتاج الدخول إلى بيانات الحساب المختار للتحقق من كلمة المرور والصلاحيات.
-            var users = await db.T_SystemUsers
-                .AsNoTracking()
-                .Where(user => user.st == true)
-                .ToListAsync();
+        // يعرض الحسابات النشطة المرتبطة برقم الفرع المختار فقط ويمسح اختيار الدخول السابق.
+        private async Task LoadUsersAsync(int branchId)
+        {
+            cboUserFullName.SelectedItem = null;
+            cboUserFullName.ItemsSource = Array.Empty<T_SystemUser>();
+            cboUserFullName.IsEnabled = false;
+            txbPassword.Clear();
+            FieldFeedback.Clear(cboUserFullName);
+            FieldFeedback.Clear(txbPassword);
+            App.Branch_Name = string.Empty;
 
-            // نفّذ الاستعلامين بالتتابع على السياق نفسه واسترجع اسم الفرع فقط.
-            var branchName = await db.T_Branches
-                .Where(branch => branch.st == true)
-                .Select(branch => branch.Branch)
-                .FirstOrDefaultAsync();
-            App.location = db.T_Locations.Take(1).AsNoTracking().Include(l => l.Branch).FirstOrDefault();
-            App.Branch_Name = branchName ?? string.Empty;
+            DbContextHelper.InitOptions(App.ConnectionString);
+            await using var db = new Cont_maintContext(DbContextHelper.Options!);
+            var users = await db.T_SystemUsers.AsNoTracking()
+                .Where(user => user.st == true && user.Branch_ID == branchId)
+                .OrderBy(user => user.User_Name).ToListAsync();
             cboUserFullName.ItemsSource = new ObservableCollection<T_SystemUser>(users);
-            cboUserFullName.Focus();
+            cboUserFullName.IsEnabled = users.Count > 0;
+            if (users.Count == 0)
+                Inventory_System.Dashboard.UiMessages.Show(this, "لا يوجد مستخدمون لهذا الفرع",
+                    "لا توجد حسابات دخول نشطة مرتبطة بالفرع المختار.", MessageBoxButton.OK, MessageBoxImage.Information);
+            else
+                cboUserFullName.Focus();
+        }
+
+        // يربط الموقع التشغيلي بالفرع والحساب قبل إنشاء الرئيسية كي تبقى بيانات الفروع معزولة.
+        private async Task<bool> SelectLoginLocationAsync(T_SystemUser user, T_Branch branch)
+        {
+            DbContextHelper.InitOptions(App.ConnectionString);
+            T_Location? location;
+            await using (var db = new Cont_maintContext(DbContextHelper.Options!))
+            {
+                var branchLocations = db.T_Locations.AsNoTracking().Include(item => item.Branch)
+                    .Where(item => item.Branch_ID == branch.Branch_ID).OrderBy(item => item.Location_ID);
+                location = user.Location is null ? null
+                    : await branchLocations.FirstOrDefaultAsync(item => item.Location == user.Location);
+                location ??= await branchLocations.FirstOrDefaultAsync();
+            }
+            if (location is null)
+            {
+                // يفتح شاشة إنشاء الموقع للفرع، ولا يسمح بالدخول حتى ينجح الحفظ.
+                var setupWindow = new BranchLocationSetupWindow(branch, user) { Owner = this };
+                if (setupWindow.ShowDialog() != true || setupWindow.CreatedLocation is null) return false;
+                location = setupWindow.CreatedLocation;
+            }
+            // تبدأ الجلسة الجديدة بقوائم خالية لتُحمّل بيانات الفرع والموقع المختارين فقط.
+            App.ResetBranchScopedCaches();
+            App.location = location;
+            App.Branch_Name = branch.Branch;
+            return true;
+        }
+
+        // يحدّث قائمة الحسابات عند تغيير الفرع، ويمنع بقاء حساب من الفرع السابق.
+        private async void cboBranch_SelectionChanged(object sender, RoutedEventArgs e)
+        {
+            FieldFeedback.Clear(cboBranch);
+            if (cboBranch.SelectedItem is not T_Branch branch) return;
+            try
+            {
+                await LoadUsersAsync(branch.Branch_ID);
+            }
+            catch (Exception ex)
+            {
+                Inventory_System.Dashboard.UiMessages.Show(this, "تعذّر تحميل مستخدمي الفرع",
+                    ex.Message, MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
         private void LoginSurface_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
         {
@@ -68,13 +124,18 @@ namespace Inventory_System.MainWindows
         #endregion
         #region التحقق من بيانات الدخول وفتح الرئيسية
         T_SystemUser this_us = null;
-        private void BNEXT_Click(object sender, RoutedEventArgs e)
+        private async void BNEXT_Click(object sender, RoutedEventArgs e)
         {
 
 
             FieldFeedback.Clear(cboUserFullName); FieldFeedback.Clear(txbPassword);
 
             // تحقق المطلوب عند تنفيذ الأمر، ثم ركّز أول خانة ناقصة قبل فك بيانات الحساب.
+            if (cboBranch.SelectedItem is not T_Branch)
+            {
+                FieldFeedback.Reject(cboBranch, "اختر الفرع.");
+                return;
+            }
             if (cboUserFullName.SelectedItem is not T_SystemUser)
             {
                 FieldFeedback.Reject(cboUserFullName, "اختر المستخدم.");
@@ -89,6 +150,12 @@ namespace Inventory_System.MainWindows
             {
 
                 this_us = (T_SystemUser)cboUserFullName.SelectedItem;
+                var selectedBranch = (T_Branch)cboBranch.SelectedItem;
+                if (this_us.Branch_ID != selectedBranch.Branch_ID)
+                {
+                    FieldFeedback.Reject(cboUserFullName, "اختر مستخدمًا تابعًا للفرع المحدد.");
+                    return;
+                }
 
 
 
@@ -97,7 +164,12 @@ namespace Inventory_System.MainWindows
                     FieldFeedback.Reject(txbPassword, "كلمة المرور غير صحيحة أعد المحاولة.");
                     return;
                 }
-
+                if (!await SelectLoginLocationAsync(this_us, selectedBranch))
+                {
+                    // يغلق التطبيق عند إلغاء إضافة موقع الفرع أو عدم نجاح إنشائه.
+                    Application.Current.Shutdown();
+                    return;
+                }
             }
             catch (Exception ex)
             {
@@ -128,7 +200,7 @@ namespace Inventory_System.MainWindows
             {
                 // امنح الواجهة فرصة للظهور قبل بدء تحميل الحسابات.
                 await Task.Yield();
-                await LoadUsersAsync();
+                await LoadBranchesAsync();
             }
             catch (SqlException ex) when (ex.Number == 4060)
             {

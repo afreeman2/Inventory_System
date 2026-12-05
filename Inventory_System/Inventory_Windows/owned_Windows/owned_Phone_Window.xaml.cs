@@ -386,7 +386,9 @@ namespace Inventory_System.Inventory_Windows.owned_Windows
             {
                 // تبقى آلية تحميل قوائم اختيارات الفلاتر كما هي في كود الواجهة.
                 var in_loctions = await db.T_Inventory_Locations
-                    .AsNoTracking().Include(k => k.T_OwnedPremises)
+                    .AsNoTracking().Where(k => k.types == 1 && k.Branch_ID == App.location.Branch_ID
+                        && k.Location_ID == App.location.Location_ID && k.Location == App.location.Location)
+                    .Include(k => k.T_OwnedPremises)
                     .OrderBy(k => k.In_Location)
                     .ToListAsync();
                 App._listbuilding = new ObservableCollection<T_Inventory_Location>(in_loctions);

@@ -31,10 +31,18 @@ public partial class PremisesWindow : MetroWindow
         InitializeComponent();
 
         bool locations = section.Register == PremisesRegister.Locations;
-        Title = report ? "استعراض " + PremisesSection.KindName(kind) : section.Title;
+        Title = report
+            ? section.Register == PremisesRegister.Locations
+                ? "استعراض " + PremisesSection.KindName(kind)
+                : $"تقرير {section.Title} — {PremisesSection.KindName(kind)}"
+            : section.Title;
         Heading.Text = Title;
         HeadingIcon.Kind = section.Icon;
-        Subheading.Text = report ? "عرض سجلات المقرات" : PremisesSection.KindName(kind);
+        Subheading.Text = report
+            ? section.Register == PremisesRegister.Locations
+                ? "عرض سجلات المقرات"
+                : $"عرض {section.Title} حسب المقر"
+            : PremisesSection.KindName(kind);
         AddPanel.Visibility = EditButton.Visibility = locations && !report ? Visibility.Visible : Visibility.Collapsed;
         LocationsGrid.Visibility = locations ? Visibility.Visible : Visibility.Collapsed;
         DetailsPanel.Visibility = DetailsGrid.Visibility = locations ? Visibility.Collapsed : Visibility.Visible;

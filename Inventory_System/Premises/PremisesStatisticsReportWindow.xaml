@@ -1,0 +1,182 @@
+<mah:MetroWindow x:Class="Inventory_System.Premises.PremisesStatisticsReportWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+    xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+    xmlns:dxp="http://schemas.devexpress.com/winfx/2008/xaml/printing"
+    xmlns:icons="http://metro.mahapps.com/winfx/xaml/iconpacks"
+    xmlns:conv="clr-namespace:Inventory_System.converts"
+    xmlns:vm="clr-namespace:Inventory_System.viewo_Model"
+    Title="إحصائية المقرات" Width="1920" Height="1080" MinWidth="1100" MinHeight="700"
+    WindowState="Maximized" ResizeMode="CanResize" WindowStartupLocation="CenterOwner"
+    ShowTitleBar="False" ShowMinButton="False" ShowMaxRestoreButton="False" ShowCloseButton="False"
+    WindowStyle="None" AllowsTransparency="True" Background="Transparent" BorderThickness="0"
+    FlowDirection="RightToLeft" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True"
+    SnapsToDevicePixels="True" dx:ThemeManager.ThemeName="Win11Light"
+    vm:RoundedWindowFrame.Enabled="True" Loaded="Window_Loaded" Closing="Window_Closing" PreviewKeyDown="Window_PreviewKeyDown">
+    <mah:MetroWindow.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="../Resources/DcmsTheme.xaml"/>
+                <ResourceDictionary Source="../Resources/MaintenanceWorkspace.xaml"/>
+                <ResourceDictionary Source="../Resources/AccessibleEditors.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+            <!-- يوحّد شكل محررات الإحصائية مع حقول شاشات التقارير في Inventory_System. -->
+            <Style x:Key="Statistics.Field" TargetType="Border" BasedOn="{StaticResource Dcms.IconField}">
+                <Setter Property="Background" Value="#FAFBFE"/><Setter Property="BorderBrush" Value="#D1D9E8"/>
+                <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="10"/>
+                <Setter Property="Padding" Value="8,2"/><Setter Property="Margin" Value="3"/><Setter Property="MinHeight" Value="54"/>
+            </Style>
+            <Style x:Key="Statistics.Label" TargetType="TextBlock">
+                <Setter Property="Foreground" Value="#213F6A"/><Setter Property="FontWeight" Value="SemiBold"/>
+                <Setter Property="FontSize" Value="13"/><Setter Property="Margin" Value="2,0,2,5"/>
+                <Setter Property="HorizontalAlignment" Value="Right"/>
+            </Style>
+            <Style x:Key="Statistics.Editor" TargetType="dxe:DateEdit">
+                <Setter Property="ShowBorder" Value="False"/><Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Center"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Padding" Value="8,0"/>
+                <Setter Property="MinHeight" Value="42"/><Setter Property="FontSize" Value="15"/>
+                <Setter Property="Foreground" Value="#253A62"/><Setter Property="conv:FieldFeedback.Enabled" Value="True"/>
+                <Setter Property="Validation.ErrorTemplate" Value="{StaticResource Validation.FieldError}"/>
+            </Style>
+            <Style x:Key="Statistics.Lookup" TargetType="dxe:ComboBoxEdit">
+                <Setter Property="ShowBorder" Value="False"/><Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="0"/><Setter Property="HorizontalContentAlignment" Value="Center"/>
+                <Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="Padding" Value="8,0"/>
+                <Setter Property="MinHeight" Value="42"/><Setter Property="FontSize" Value="15"/>
+                <Setter Property="Foreground" Value="#253A62"/><Setter Property="IsTextEditable" Value="False"/>
+            </Style>
+            <Style x:Key="Statistics.Header" TargetType="dxg:GridColumnHeader" BasedOn="{StaticResource Dcms.StatisticsHeader}">
+                <Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+                <Setter Property="Padding" Value="10,9"/>
+            </Style>
+            <Style x:Key="Statistics.GridValue" TargetType="TextBlock">
+                <Setter Property="TextAlignment" Value="Center"/><Setter Property="HorizontalAlignment" Value="Stretch"/>
+                <Setter Property="VerticalAlignment" Value="Stretch"/><Setter Property="Foreground" Value="#263A5C"/>
+                <Setter Property="Margin" Value="6,5"/>
+            </Style>
+        </ResourceDictionary>
+    </mah:MetroWindow.Resources>
+    <!-- يستخدم معاينة التقرير العارض نفسه المخصص لبقية تقارير المقرات. -->
+    <mah:MetroWindow.Flyouts>
+        <mah:FlyoutsControl>
+            <mah:Flyout x:Name="PrintFlyout" Style="{StaticResource Maintenance.Flyout}" IsOpenChanged="PrintFlyout_Changed">
+                <Border Style="{StaticResource Maintenance.Flyout.Card}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Background="#213F6A" CornerRadius="17,17,0,0" Padding="15,12">
+                            <DockPanel FlowDirection="LeftToRight">
+                                <dx:SimpleButton DockPanel.Dock="Left" Click="ClosePrint_Click" Style="{StaticResource Dcms.WindowButton}" ToolTip="إغلاق المعاينة">
+                                    <icons:PackIconMaterial Kind="Close" Width="20" Height="20"/>
+                                </dx:SimpleButton>
+                                <TextBlock Text="معاينة إحصائية المقرات" Foreground="White" FontSize="19" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+                            </DockPanel>
+                        </Border>
+                        <dxp:DocumentPreviewControl x:Name="PrintPreview"/>
+                    </DockPanel>
+                </Border>
+            </mah:Flyout>
+        </mah:FlyoutsControl>
+    </mah:MetroWindow.Flyouts>
+    <Border Background="{StaticResource Dcms.Canvas}" BorderBrush="#B8C8DD" BorderThickness="1" CornerRadius="18" Padding="18" Margin="12">
+        <Grid>
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+            <!-- ترويسة كحلية بلمسة ذهبية متوافقة مع شاشات المنظومة. -->
+            <Border Grid.Row="0" Background="{StaticResource Dcms.Hero}" CornerRadius="14" Padding="18,14" Margin="0,0,0,14">
+                <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <Border Width="48" Height="48" CornerRadius="13" Background="#2AFFFFFF" BorderBrush="#55FFFFFF" BorderThickness="1" VerticalAlignment="Center">
+                        <icons:PackIconMaterial Kind="ChartBoxOutline" Width="26" Height="26" Foreground="#E2C27C" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="14,0" VerticalAlignment="Center">
+                        <TextBlock Text="إحصائية المقرات" FontSize="23" FontWeight="Bold" Foreground="White"/>
+                        <TextBlock Text="ملخص المصروفات والديون للمقرات المملوكة والمؤجرة خلال الفترة المحددة" FontSize="13" Foreground="#D9E2F1" Margin="0,3,0,0"/>
+                    </StackPanel>
+                    <dx:SimpleButton Grid.Column="2" Click="Close_Click" Style="{StaticResource Dcms.WindowButton}" Width="40" Height="40" MinHeight="40" Padding="0" ToolTip="إغلاق" AutomationProperties.Name="إغلاق">
+                        <icons:PackIconMaterial Kind="Close" Width="19" Height="19"/>
+                    </dx:SimpleButton>
+                </Grid>
+            </Border>
+            <!-- تجمع معايير البحث في بطاقة واحدة مع عناوين واضحة لكل حقل. -->
+            <Border Grid.Row="1" Background="White" BorderBrush="#DDE2ED" BorderThickness="1" CornerRadius="14" Padding="14" Margin="0,0,0,14">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="2,0,2,10">
+                        <icons:PackIconMaterial Kind="TuneVariant" Width="19" Height="19" Foreground="#C7A052" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                        <TextBlock Text="معايير التقرير" FontSize="16" FontWeight="SemiBold" Foreground="#172747" VerticalAlignment="Center"/>
+                    </StackPanel>
+                    <Grid Grid.Row="1">
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="2.3*"/><ColumnDefinition Width="1.15*"/><ColumnDefinition Width="1.15*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                        <Grid Grid.Column="0" Margin="3,0,8,0">
+                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                            <dxe:CheckEdit x:Name="SpecificBuildingCheck" Content="تحديد مقر واحد" IsChecked="False" Checked="BuildingFilterChanged" Unchecked="BuildingFilterChanged" FontWeight="SemiBold" Foreground="#213F6A" Margin="4,0,0,4"/>
+                            <Border Grid.Row="1" Style="{StaticResource Statistics.Field}"><DockPanel>
+                                <Border Style="{StaticResource Dcms.InputIconBadge}"><icons:PackIconMaterial Kind="OfficeBuildingOutline" Width="17" Height="17" Foreground="#3559A0" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                <dxe:ComboBoxEdit x:Name="BuildingChoice" Style="{StaticResource Statistics.Lookup}" DisplayMember="Caption" NullText="جميع المقرات" IsEnabled="False"/>
+                            </DockPanel></Border>
+                        </Grid>
+                        <StackPanel Grid.Column="1" Margin="6,0"><TextBlock Text="من تاريخ" Style="{StaticResource Statistics.Label}"/>
+                            <Border Style="{StaticResource Statistics.Field}"><DockPanel>
+                                <Border Style="{StaticResource Dcms.InputIconBadge}"><icons:PackIconMaterial Kind="CalendarStart" Width="17" Height="17" Foreground="#3559A0" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                <dxe:DateEdit x:Name="FromDate" Style="{StaticResource Statistics.Editor}" Mask="dd/MM/yyyy"/>
+                            </DockPanel></Border>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Margin="6,0"><TextBlock Text="إلى تاريخ" Style="{StaticResource Statistics.Label}"/>
+                            <Border Style="{StaticResource Statistics.Field}"><DockPanel>
+                                <Border Style="{StaticResource Dcms.InputIconBadge}"><icons:PackIconMaterial Kind="CalendarEnd" Width="17" Height="17" Foreground="#3559A0" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                <dxe:DateEdit x:Name="ToDate" Style="{StaticResource Statistics.Editor}" Mask="dd/MM/yyyy"/>
+                            </DockPanel></Border>
+                        </StackPanel>
+                        <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12,0,3,2">
+                            <dx:SimpleButton x:Name="SearchButton" Content="عرض الإحصائية" Click="Search_Click" Style="{StaticResource Dcms.PrimaryButton}" Margin="4,0" MinWidth="155" MinHeight="46">
+                                <dx:SimpleButton.ContentTemplate><DataTemplate><StackPanel Orientation="Horizontal"><icons:PackIconMaterial Kind="Magnify" Width="19" Height="19" Margin="0,0,8,0"/><TextBlock Text="عرض الإحصائية"/></StackPanel></DataTemplate></dx:SimpleButton.ContentTemplate>
+                            </dx:SimpleButton>
+                            <dx:SimpleButton x:Name="PrintButton" Content="طباعة" Click="Print_Click" Style="{StaticResource Dcms.SecondaryButton}" Margin="4,0" MinWidth="120" MinHeight="46" IsEnabled="False">
+                                <dx:SimpleButton.ContentTemplate><DataTemplate><StackPanel Orientation="Horizontal"><icons:PackIconMaterial Kind="PrinterOutline" Width="19" Height="19" Margin="0,0,8,0"/><TextBlock Text="طباعة"/></StackPanel></DataTemplate></dx:SimpleButton.ContentTemplate>
+                            </dx:SimpleButton>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+            <!-- يعرض القيم في جدول موحد بعناوين وخلايا متمركزة. -->
+            <Border Grid.Row="2" Background="White" BorderBrush="#DDE2ED" BorderThickness="1" CornerRadius="14" Padding="8">
+                <dxg:GridControl x:Name="StatisticsGrid" AutoGenerateColumns="None" EnableSmartColumnsGeneration="False" Background="White">
+                    <dxg:GridControl.View><dxg:TableView AutoWidth="True" ShowGroupPanel="False" AllowEditing="False" ColumnHeaderStyle="{StaticResource Statistics.Header}" ShowIndicator="False" ShowHorizontalLines="True" ShowVerticalLines="True" ShowFixedTotalSummary="True" TotalSummaryPosition="Bottom"/></dxg:GridControl.View>
+                    <dxg:GridControl.Columns>
+                        <dxg:GridColumn FieldName="Category" Header="البيان" Width="2*"><dxg:GridColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Value}" Style="{StaticResource Statistics.GridValue}"/></DataTemplate></dxg:GridColumn.CellTemplate></dxg:GridColumn>
+                        <dxg:GridColumn FieldName="OwnedText" Header="المقرات المملوكة" Width="*"><dxg:GridColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Value}" Style="{StaticResource Statistics.GridValue}"/></DataTemplate></dxg:GridColumn.CellTemplate></dxg:GridColumn>
+                        <dxg:GridColumn FieldName="RentedText" Header="المقرات المؤجرة" Width="*"><dxg:GridColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Value}" Style="{StaticResource Statistics.GridValue}"/></DataTemplate></dxg:GridColumn.CellTemplate></dxg:GridColumn>
+                        <dxg:GridColumn FieldName="TotalText" Header="الإجمالي" Width="*"><dxg:GridColumn.CellTemplate><DataTemplate><TextBlock Text="{Binding Value}" Style="{StaticResource Statistics.GridValue}"/></DataTemplate></dxg:GridColumn.CellTemplate></dxg:GridColumn>
+                        <dxg:GridColumn FieldName="ExpensesSummaryValue" Visible="False" ShowInColumnChooser="False"/>
+                        <dxg:GridColumn FieldName="DebtsSummaryValue" Visible="False" ShowInColumnChooser="False"/>
+                    </dxg:GridControl.Columns>
+                    <!-- يعرض ملخصي المصروفات والديون في تذييل الإجماليات الثابت الخاص بالداتا قرد. -->
+                    <dxg:GridControl.TotalSummary>
+                        <dxg:GridSummaryItem FieldName="ExpensesSummaryValue" SummaryType="Max" Alignment="Left" DisplayFormat="إجمالي المصروفات: {0:#,##0.###}"/>
+                        <dxg:GridSummaryItem FieldName="DebtsSummaryValue" SummaryType="Max" Alignment="Right" DisplayFormat="إجمالي الديون: {0:#,##0.###}"/>
+                    </dxg:GridControl.TotalSummary>
+                </dxg:GridControl>
+            </Border>
+            <!-- يعرض البطاقات المعتمدة أسفل الشاشة مع إبقاء الإجماليات داخل تذييل الداتا قرد. -->
+            <Grid Grid.Row="3" Margin="2,12,2,0">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="StatusText" Text="حدد الفترة ثم اختر عرض الإحصائية." Foreground="#687188" VerticalAlignment="Center" FontSize="13"/>
+                    <TextBlock Text="يُحتسب أحدث دين للعدادات التي لها سجل خلال الفترة." Foreground="#8A92A3" FontSize="11" Margin="0,3,0,0"/>
+                </StackPanel>
+                <Border Grid.Column="1" Background="#EDF1FA" BorderBrush="#DDE2ED" BorderThickness="1" CornerRadius="11" Padding="14,9" Margin="6,0">
+                    <StackPanel Orientation="Horizontal"><Border Style="{StaticResource Dcms.InputIconBadge}"><icons:PackIconMaterial Kind="CashCheck" Width="17" Height="17" Foreground="#3559A0" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                        <StackPanel Margin="8,0,0,0"><TextBlock Text="إجمالي المصروفات" FontSize="11" Foreground="#687188"/><TextBlock x:Name="TotalExpensesAmount" Text="—" FontSize="15" FontWeight="Bold" Foreground="#172747"/></StackPanel>
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Background="#FBF6EA" BorderBrush="#E9DDBE" BorderThickness="1" CornerRadius="11" Padding="14,9" Margin="6,0,0,0">
+                    <StackPanel Orientation="Horizontal"><Border Width="24" Height="24" CornerRadius="7" Background="#F2E8D1" VerticalAlignment="Center"><icons:PackIconMaterial Kind="ScaleBalance" Width="17" Height="17" Foreground="#9B752E" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                        <StackPanel Margin="8,0,0,0"><TextBlock Text="إجمالي الديون" FontSize="11" Foreground="#687188"/><TextBlock x:Name="TotalDebtsAmount" Text="—" FontSize="15" FontWeight="Bold" Foreground="#74551E"/></StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</mah:MetroWindow>

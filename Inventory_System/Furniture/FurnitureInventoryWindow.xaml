@@ -4,6 +4,7 @@
     xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
     xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
     xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+    xmlns:dxp="http://schemas.devexpress.com/winfx/2008/xaml/printing"
     xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
     xmlns:icons="http://metro.mahapps.com/winfx/xaml/iconpacks"
     xmlns:conv="clr-namespace:Inventory_System.converts"
@@ -24,6 +25,20 @@
             <Setter Property="MinHeight" Value="50"/>
             <Setter Property="FontSize" Value="16"/>
             <Setter Property="conv:FieldFeedback.Enabled" Value="True"/>
+        </Style>
+        <!-- محرر DevExpress لإدارة ووحدة قابلة للبحث مع الإبقاء على إطار الخانة الخارجي. -->
+        <Style x:Key="Furniture.LookupCombo" TargetType="dxe:ComboBoxEdit">
+            <Setter Property="ShowBorder" Value="False"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="MinHeight" Value="50"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Foreground" Value="#253A62"/>
+            <Setter Property="conv:FieldFeedback.Enabled" Value="True"/>
+            <Setter Property="Validation.ErrorTemplate" Value="{StaticResource Validation.FieldError}"/>
         </Style>
         <!-- تنسيق محررات DevExpress داخل إطار الخانة الموحد. -->
         <Style x:Key="Furniture.DevExpressInput" TargetType="dxe:BaseEdit">
@@ -88,24 +103,24 @@
             </Setter>
         </Style>
         <Style x:Key="Furniture.GroupCard" TargetType="Border">
-            <Setter Property="Background" Value="#E8EEF9"/>
-            <Setter Property="BorderBrush" Value="#C9D6EC"/>
+            <Setter Property="Background" Value="#E6EEF9"/>
+            <Setter Property="BorderBrush" Value="#B8CAE2"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="8"/>
             <Setter Property="Padding" Value="10,7"/>
             <Setter Property="Margin" Value="5,4"/>
             <Style.Triggers>
                 <DataTrigger Binding="{Binding GroupLevel}" Value="1">
-                    <Setter Property="Background" Value="#F7F0E2"/>
-                    <Setter Property="BorderBrush" Value="#E6D5AD"/>
+                    <Setter Property="Background" Value="#FFF3D8"/>
+                    <Setter Property="BorderBrush" Value="#E3CB91"/>
                 </DataTrigger>
             </Style.Triggers>
         </Style>
         <Style x:Key="Furniture.GroupExpandButton" TargetType="Button">
             <Setter Property="Width" Value="34"/>
             <Setter Property="Height" Value="34"/>
-            <Setter Property="Background" Value="#E8EEF9"/>
-            <Setter Property="BorderBrush" Value="#AFC1E0"/>
+            <Setter Property="Background" Value="#E6EEF9"/>
+            <Setter Property="BorderBrush" Value="#B8CAE2"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Foreground" Value="{StaticResource Dcms.Primary}"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -128,6 +143,12 @@
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding GroupLevel}" Value="1">
+                    <Setter Property="Background" Value="#FFF3D8"/>
+                    <Setter Property="BorderBrush" Value="#E3CB91"/>
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
         <!-- يبقي DevExpress في وضع حساب عرض الأعمدة، مع إخفاء صف الترويسة الأصلي لأن البديل يظهر تحت آخر مجموعة. -->
         <Style x:Key="Furniture.HiddenNativeHeader" TargetType="dxg:GridColumnHeader">
@@ -149,14 +170,14 @@
         <Style x:Key="Furniture.RecordHeaderIcon" TargetType="icons:PackIconMaterial">
             <Setter Property="Width" Value="17"/>
             <Setter Property="Height" Value="17"/>
-            <Setter Property="Foreground" Value="#3B6FA5"/>
+            <Setter Property="Foreground" Value="#2F619C"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Margin" Value="0,0,6,0"/>
             <Setter Property="IsHitTestVisible" Value="False"/>
         </Style>
         <!-- خلية موحّدة لرأس العمود تحفظ الفرز والتصفية وتوسّط العنوان والأيقونة. -->
         <DataTemplate x:Key="Furniture.GroupHeaderCell">
-            <Border BorderBrush="#45628D" BorderThickness="0,0,1,1" Background="#172747">
+            <Border BorderBrush="#52749E" BorderThickness="0,0,1,1" Background="#213F6A">
                 <Grid>
                     <Button Content="{Binding Header}" Command="{Binding Commands.ChangeColumnSortOrder}"
                         Style="{StaticResource Furniture.GroupHeaderButton}"/>
@@ -181,7 +202,7 @@
         </DataTemplate>
         <!-- بطاقة السجل تتبع تخطيط رأس التكليف في تقارير الصيانة مع إبقاء إجراء الحذف. -->
         <DataTemplate x:Key="Furniture.RecordHeader">
-            <Border Background="#EEF3FA" BorderBrush="#C8D7EB" BorderThickness="1" CornerRadius="8"
+            <Border Background="#EAF1FA" BorderBrush="#B7CBE6" BorderThickness="1" CornerRadius="8"
                 Padding="12,7" Margin="4,4,6,4">
                 <Grid FlowDirection="RightToLeft">
                     <Grid.ColumnDefinitions>
@@ -232,10 +253,16 @@
                             <Run Text="بيان الحصر: " FontWeight="SemiBold"/><Run Text="{Binding RowData.Row.Description, Mode=OneWay}"/>
                         </TextBlock>
                     </DockPanel>
-                    <dx:SimpleButton Grid.Row="1" Grid.Column="4" Click="DeleteRecord_Click"
-                        ToolTip="حذف الحصر" Style="{StaticResource Dcms.DangerButton}" Width="36" Height="34" Padding="0" HorizontalAlignment="Right" Margin="0,2,12,4">
-                        <icons:PackIconMaterial Kind="TrashCanOutline" Width="18" Height="18" Foreground="#B42318"/>
-                    </dx:SimpleButton>
+                    <StackPanel Grid.Row="1" Grid.Column="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,2,12,4">
+                        <dx:SimpleButton Click="PrintRecord_Click" ToolTip="طباعة الكشف الحالي" AutomationProperties.Name="طباعة كشف الأثاث الحالي"
+                            Style="{StaticResource Dcms.SecondaryButton}" Width="36" Height="34" Padding="0" Margin="2,0">
+                            <icons:PackIconMaterial Kind="PrinterOutline" Width="18" Height="18" Foreground="#3561A5"/>
+                        </dx:SimpleButton>
+                        <dx:SimpleButton Click="DeleteRecord_Click" ToolTip="حذف الحصر"
+                            Style="{StaticResource Dcms.DangerButton}" Width="36" Height="34" Padding="0" Margin="2,0">
+                            <icons:PackIconMaterial Kind="TrashCanOutline" Width="18" Height="18" Foreground="#B42318"/>
+                        </dx:SimpleButton>
+                    </StackPanel>
                 </Grid>
             </Border>
         </DataTemplate>
@@ -293,7 +320,7 @@
                 </Border>
                 <!-- يتكرر شريط العناوين تحت قروب القسم أو الوحدة فقط، ويربط عرض كل خلية بالعرض الفعلي لعمودها. -->
                 <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal"
-                    MinHeight="38" Background="#172747" FlowDirection="RightToLeft" HorizontalAlignment="Right" Margin="0,0,6,0">
+                    MinHeight="38" Background="#213F6A" FlowDirection="RightToLeft" HorizontalAlignment="Right" Margin="0,0,6,0">
                     <StackPanel.Style>
                         <Style TargetType="StackPanel">
                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -315,7 +342,7 @@
                 </StackPanel>
                 <!-- قالب الإدراج والتعديل يضيف خانة الإزالة مع مطابقة العرض الفعلي لأعمدة الجدول الأربع. -->
                 <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal"
-                    MinHeight="38" Background="#172747" FlowDirection="RightToLeft" HorizontalAlignment="Right" Margin="0,0,6,0">
+                    MinHeight="38" Background="#213F6A" FlowDirection="RightToLeft" HorizontalAlignment="Right" Margin="0,0,6,0">
                     <StackPanel.Style>
                         <Style TargetType="StackPanel">
                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -407,34 +434,50 @@
                             </Grid>
                             <Border Grid.Row="1" Background="#F3F5FA" BorderBrush="#D6DFED" BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,0,0,10">
                                 <Grid>
+                                    <!-- يوسّع خانات الإدارة والوحدة، ويضع الملاحظات وزر الإضافة في سطر مستقل تحتهما. -->
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="1.2*"/>
-                                        <ColumnDefinition Width="1.2*"/>
-                                        <ColumnDefinition Width="1.45*"/>
-                                        <ColumnDefinition Width="1.2*"/>
+                                        <ColumnDefinition Width="1.65*"/>
+                                        <ColumnDefinition Width="1.65*"/>
+                                        <ColumnDefinition Width="1.8*"/>
+                                        <ColumnDefinition Width="1.1*"/>
                                         <ColumnDefinition Width="90"/>
-                                        <ColumnDefinition Width="1.35*"/>
-                                        <ColumnDefinition Width="150"/>
+                                        <ColumnDefinition Width="190"/>
                                     </Grid.ColumnDefinitions>
-                                    <StackPanel Grid.Column="0" Margin="4,0">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    <StackPanel Grid.Row="0" Grid.Column="0" Margin="4,0">
                                         <TextBlock Text="الإدارة" Style="{StaticResource Furniture.Label}"/>
-                                        <Border Style="{StaticResource Furniture.EntryField}" Tag="{Binding (conv:FieldFeedback.HasValue), ElementName=ManagementChoice}">
-                                            <DockPanel>
-                                                <icons:PackIconMaterial Kind="Domain" Style="{StaticResource Lookup.NameIcon}"/>
-                                                <ComboBox x:Name="ManagementChoice" DisplayMemberPath="Manag" SelectedValuePath="Manag_ID" SelectionChanged="Management_Changed" Style="{StaticResource Furniture.Combo}" AutomationProperties.Name="الإدارة"/>
-                                            </DockPanel>
-                                        </Border>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+                                            <Border Style="{StaticResource Furniture.EntryField}" Tag="{Binding (conv:FieldFeedback.HasValue), ElementName=ManagementChoice}">
+                                                <DockPanel>
+                                                    <icons:PackIconMaterial Kind="Domain" Style="{StaticResource Lookup.NameIcon}"/>
+                                                    <dxe:ComboBoxEdit x:Name="ManagementChoice" DisplayMember="Name" ValueMember="Id" SelectedIndexChanged="Management_Changed" SubstituteDisplayFilter="ArabicLookup_SubstituteDisplayFilter" IncrementalFiltering="True" FilterCondition="StartsWith" IsTextEditable="True" ValidateOnTextInput="False" ImmediatePopup="True" AutoComplete="False" Style="{StaticResource Furniture.LookupCombo}" NullText="ابحث عن الإدارة" AutomationProperties.Name="الإدارة"/>
+                                                </DockPanel>
+                                            </Border>
+                                            <dx:SimpleButton x:Name="AddManagementButton" Grid.Column="1" Click="AddManagement_Click" Style="{StaticResource Dcms.SecondaryButton}" Width="44" Height="52" MinWidth="44" Margin="4,0,0,0" Padding="0" ToolTip="إضافة إدارة" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="إضافة إدارة">
+                                                <icons:PackIconMaterial Kind="Plus" Width="19" Height="19"/>
+                                            </dx:SimpleButton>
+                                        </Grid>
                                     </StackPanel>
-                                    <StackPanel Grid.Column="1" Margin="4,0">
+                                    <StackPanel Grid.Row="0" Grid.Column="1" Margin="4,0">
                                         <TextBlock Text="القسم أو الوحدة" Style="{StaticResource Furniture.Label}"/>
-                                        <Border Style="{StaticResource Furniture.EntryField}" Tag="{Binding (conv:FieldFeedback.HasValue), ElementName=SectionChoice}">
-                                            <DockPanel>
-                                                <icons:PackIconMaterial Kind="FileTree" Style="{StaticResource Lookup.NameIcon}"/>
-                                                <ComboBox x:Name="SectionChoice" DisplayMemberPath="Secti" SelectedValuePath="Secti_ID" Style="{StaticResource Furniture.Combo}" AutomationProperties.Name="القسم أو الوحدة"/>
-                                            </DockPanel>
-                                        </Border>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="48"/></Grid.ColumnDefinitions>
+                                            <Border Style="{StaticResource Furniture.EntryField}" Tag="{Binding (conv:FieldFeedback.HasValue), ElementName=SectionChoice}">
+                                                <DockPanel>
+                                                    <icons:PackIconMaterial Kind="FileTree" Style="{StaticResource Lookup.NameIcon}"/>
+                                                    <dxe:ComboBoxEdit x:Name="SectionChoice" DisplayMember="Name" ValueMember="Id" SubstituteDisplayFilter="ArabicLookup_SubstituteDisplayFilter" IncrementalFiltering="True" FilterCondition="StartsWith" IsTextEditable="True" ValidateOnTextInput="False" ImmediatePopup="True" AutoComplete="False" Style="{StaticResource Furniture.LookupCombo}" NullText="ابحث عن القسم أو الوحدة" AutomationProperties.Name="القسم أو الوحدة"/>
+                                                </DockPanel>
+                                            </Border>
+                                            <dx:SimpleButton x:Name="AddSectionButton" Grid.Column="1" Click="AddSection_Click" Style="{StaticResource Dcms.SecondaryButton}" Width="44" Height="52" MinWidth="44" Margin="4,0,0,0" Padding="0" ToolTip="إضافة قسم أو وحدة" ToolTipService.ShowOnDisabled="True" AutomationProperties.Name="إضافة قسم أو وحدة">
+                                                <icons:PackIconMaterial Kind="Plus" Width="19" Height="19"/>
+                                            </dx:SimpleButton>
+                                        </Grid>
                                     </StackPanel>
-                                    <StackPanel Grid.Column="2" Margin="4,0">
+                                    <StackPanel Grid.Row="0" Grid.Column="2" Margin="4,0">
                                         <TextBlock Text="نوع الأثاث" Style="{StaticResource Furniture.Label}"/>
                                         <Grid>
                                             <Grid.ColumnDefinitions>
@@ -444,7 +487,7 @@
                                             <Border Style="{StaticResource Furniture.EntryField}" Tag="{Binding (conv:FieldFeedback.HasValue), ElementName=TypeChoice}">
                                                 <DockPanel>
                                                     <icons:PackIconMaterial Kind="ShapeOutline" Style="{StaticResource Lookup.NameIcon}"/>
-                                                    <ComboBox x:Name="TypeChoice" DisplayMemberPath="Name" SelectedValuePath="Id" Style="{StaticResource Furniture.Combo}" AutomationProperties.Name="نوع الأثاث"/>
+                                                    <dxe:ComboBoxEdit x:Name="TypeChoice" DisplayMember="Name" ValueMember="Id" SelectedIndexChanged="TypeChoice_Changed" SubstituteDisplayFilter="ArabicLookup_SubstituteDisplayFilter" IncrementalFiltering="True" FilterCondition="StartsWith" IsTextEditable="True" ValidateOnTextInput="False" ImmediatePopup="True" AutoComplete="False" Style="{StaticResource Furniture.LookupCombo}" NullText="ابحث عن نوع الأثاث" AutomationProperties.Name="نوع الأثاث"/>
                                                 </DockPanel>
                                             </Border>
                                             <dx:SimpleButton Grid.Column="1" x:Name="AddTypeButton" Click="AddType_Click" Style="{StaticResource Dcms.SecondaryButton}" ToolTip="إضافة نوع أثاث" Margin="4,0,0,0" MinHeight="52" Padding="0">
@@ -452,22 +495,22 @@
                                             </dx:SimpleButton>
                                         </Grid>
                                     </StackPanel>
-                                    <StackPanel Grid.Column="3" Margin="4,0">
+                                    <StackPanel Grid.Row="0" Grid.Column="3" Margin="4,0">
                                         <TextBlock Text="باركود" Style="{StaticResource Furniture.Label}"/>
                                         <Border Style="{StaticResource Furniture.EntryField}" Tag="{Binding (conv:FieldFeedback.HasValue), ElementName=BarcodeInput}">
                                             <DockPanel>
                                                 <icons:PackIconMaterial Kind="Barcode" Style="{StaticResource Lookup.NameIcon}"/>
-                                                <dxe:TextEdit x:Name="BarcodeInput" MaxLength="200" Style="{StaticResource Furniture.DevExpressInput}" PreviewKeyDown="Barcode_PreviewKeyDown" AutomationProperties.Name="باركود الأثاث"/>
+                                                <dxe:TextEdit x:Name="BarcodeInput" MaxLength="200" Style="{StaticResource Furniture.DevExpressInput}" EditValueChanged="BarcodeInput_Changed" PreviewKeyDown="Barcode_PreviewKeyDown" AutomationProperties.Name="باركود الأثاث"/>
                                             </DockPanel>
                                         </Border>
                                     </StackPanel>
-                                    <StackPanel Grid.Column="4" Margin="4,0">
+                                    <StackPanel Grid.Row="0" Grid.Column="4" Margin="4,0">
                                         <TextBlock Text="الكمية" Style="{StaticResource Furniture.Label}"/>
                                         <Border Style="{StaticResource Furniture.EntryField}" Tag="{Binding (conv:FieldFeedback.HasValue), ElementName=QuantityInput}">
                                             <dxe:SpinEdit x:Name="QuantityInput" MinValue="1" MaxValue="1000000" Increment="1" IsFloatValue="False" EditValue="1" Style="{StaticResource Furniture.DevExpressInput}" AutomationProperties.Name="الكمية"/>
                                         </Border>
                                     </StackPanel>
-                                    <StackPanel Grid.Column="5" Margin="4,0">
+                                    <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="5" Margin="4,8,4,0">
                                         <TextBlock Text="ملاحظات" Style="{StaticResource Furniture.Label}"/>
                                         <Border Style="{StaticResource Furniture.EntryField}" Tag="{Binding (conv:FieldFeedback.HasValue), ElementName=NotesInput}">
                                             <DockPanel>
@@ -476,16 +519,18 @@
                                             </DockPanel>
                                         </Border>
                                     </StackPanel>
-                                    <dx:SimpleButton Grid.Column="6" Click="AddDetail_Click" Style="{StaticResource Dcms.PrimaryButton}" Height="52" Margin="4,26,4,0" VerticalAlignment="Top">
-                                        <StackPanel Orientation="Horizontal">
-                                            <icons:PackIconMaterial Kind="Plus" Width="19" Height="19" Margin="0,0,6,0"/>
-                                            <TextBlock Text="إضافة للصنف"/>
+                                    <dx:SimpleButton Grid.Row="1" Grid.Column="5" x:Name="AddDetailButton" Click="AddDetail_Click" Style="{StaticResource Dcms.PrimaryButton}" Height="54" MinWidth="150" Padding="16,0" Margin="4,8,4,0" VerticalAlignment="Bottom" ToolTip="إضافة الصنف إلى بنود الحصر">
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                            <Border Background="#2AFFFFFF" CornerRadius="8" Padding="5" Margin="0,0,8,0">
+                                                <icons:PackIconMaterial Kind="Plus" Width="20" Height="20"/>
+                                            </Border>
+                                            <TextBlock Text="إضافة صنف" FontWeight="SemiBold" FontSize="15"/>
                                         </StackPanel>
                                     </dx:SimpleButton>
                                 </Grid>
                             </Border>
                             <Border Grid.Row="2" Background="White" BorderBrush="#D6DFED" BorderThickness="1" CornerRadius="14" Padding="8" Margin="0,2,0,0">
-                                <dxg:GridControl x:Name="DetailsGrid" AutoGenerateColumns="None" SelectionMode="Row" AutoExpandAllGroups="True" AllowColumnMRUFilterList="False" AllowMRUFilterList="False">
+                                <dxg:GridControl x:Name="DetailsGrid" AutoGenerateColumns="None" SelectionMode="Row" AutoExpandAllGroups="True" MouseDoubleClick="DetailsGrid_MouseDoubleClick" ToolTip="انقر مرتين على الصنف لنقله إلى خانات الإدخال وتعديله." AutomationProperties.HelpText="انقر مرتين على سطر الصنف لتحريره من خانات الإدخال." AllowColumnMRUFilterList="False" AllowMRUFilterList="False">
                                     <dxg:GridControl.Resources>
                                         <!-- قالب مستقل لجدول الإدراج والتعديل بنفس نمط الجدول الرئيسي دون التأثير عليه. -->
                                         <DataTemplate x:Key="Furniture.DetailsGroupRow">
@@ -541,7 +586,7 @@
                                                 </Border>
                                                 <!-- عدّل Margin="0,0,6,0" هنا فقط لضبط محاذاة جدول الإدراج والتعديل. -->
                                                 <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal"
-                                                    MinHeight="38" Background="#172747" FlowDirection="RightToLeft" HorizontalAlignment="Right" Margin="0,0,0,0">
+                                                    MinHeight="38" Background="#213F6A" FlowDirection="RightToLeft" HorizontalAlignment="Right" Margin="0,0,0,0">
                                                     <StackPanel.Style>
                                                         <Style TargetType="StackPanel">
                                                             <Setter Property="Visibility" Value="Collapsed"/>
@@ -566,7 +611,7 @@
                                         </DataTemplate>
                                     </dxg:GridControl.Resources>
                                     <dxg:GridControl.View>
-                                        <dxg:TableView AllowEditing="False" ShowGroupPanel="False" ShowIndicator="False" ShowColumnHeaders="True" ColumnHeaderStyle="{StaticResource Furniture.HiddenNativeHeader}" ShowHorizontalLines="True" ShowVerticalLines="True" AutoWidth="True" GroupRowTemplate="{StaticResource Furniture.DetailsGroupRow}" HeaderHorizontalAlignment="Center" RowMinHeight="42" HeaderPanelMinHeight="0" NavigationStyle="Row" AllowPerPixelScrolling="True" />
+                                        <dxg:TableView AllowEditing="False" ShowGroupPanel="False" ShowIndicator="False" ShowColumnHeaders="True" ColumnHeaderStyle="{StaticResource Furniture.HiddenNativeHeader}" ShowHorizontalLines="True" ShowVerticalLines="True" AlternateRowBackground="#F2F6FC" AutoWidth="True" GroupRowTemplate="{StaticResource Furniture.DetailsGroupRow}" HeaderHorizontalAlignment="Center" RowMinHeight="42" HeaderPanelMinHeight="0" NavigationStyle="Row" AllowPerPixelScrolling="True" />
                                     </dxg:GridControl.View>
                                     <dxg:GridControl.Columns>
                                         <dxg:GridColumn FieldName="Type" Header="نوع الأثاث" Width="3*" MinWidth="220" HorizontalHeaderContentAlignment="Center">
@@ -622,6 +667,124 @@
                     </DockPanel>
                 </Border>
             </mah:Flyout>
+            <!-- لوحة مستقلة لتحرير بند القائمة؛ الإلغاء يغلقها دون تغيير بيانات المسودة. -->
+            <mah:Flyout x:Name="DetailEditFlyout" Style="{StaticResource Maintenance.Flyout}" IsOpenChanged="DetailEditFlyout_Changed">
+                <Border Style="{StaticResource Maintenance.Flyout.Card}" Width="1500" MaxWidth="1840" Margin="18" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Background="#213F6A" CornerRadius="17,17,0,0" Padding="15,11">
+                            <DockPanel FlowDirection="LeftToRight">
+                                <dx:SimpleButton DockPanel.Dock="Left" Click="CancelDetailEdit_Click" Style="{StaticResource Dcms.WindowButton}" ToolTip="إغلاق تعديل الصنف">
+                                    <icons:PackIconMaterial Kind="Close" Width="21" Height="21"/>
+                                </dx:SimpleButton>
+                                <StackPanel Orientation="Horizontal" FlowDirection="RightToLeft" HorizontalAlignment="Right">
+                                    <icons:PackIconMaterial Kind="PencilOutline" Width="25" Height="25" Foreground="#EACD8C" Margin="0,0,8,0"/>
+                                    <TextBlock Text="تعديل بند الأثاث" Foreground="White" FontSize="19" FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <Grid Margin="20">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.45*"/>
+                                    <ColumnDefinition Width="1.45*"/>
+                                    <ColumnDefinition Width="1.55*"/>
+                                    <ColumnDefinition Width="1.2*"/>
+                                    <ColumnDefinition Width="100"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="5,0">
+                                    <TextBlock Text="الإدارة" Style="{StaticResource Furniture.Label}"/>
+                                    <Border Style="{StaticResource Furniture.EntryField}" Tag="{Binding (conv:FieldFeedback.HasValue), ElementName=EditManagementChoice}">
+                                        <DockPanel>
+                                            <icons:PackIconMaterial Kind="Domain" Style="{StaticResource Lookup.NameIcon}"/>
+                                            <dxe:ComboBoxEdit x:Name="EditManagementChoice" DisplayMember="Name" ValueMember="Id" SelectedIndexChanged="EditManagement_Changed" SubstituteDisplayFilter="ArabicLookup_SubstituteDisplayFilter" IncrementalFiltering="True" FilterCondition="StartsWith" IsTextEditable="True" ValidateOnTextInput="False" ImmediatePopup="True" AutoComplete="False" Style="{StaticResource Furniture.LookupCombo}" NullText="ابحث عن الإدارة" AutomationProperties.Name="إدارة بند الأثاث"/>
+                                        </DockPanel>
+                                    </Border>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="5,0">
+                                    <TextBlock Text="القسم أو الوحدة" Style="{StaticResource Furniture.Label}"/>
+                                    <Border Style="{StaticResource Furniture.EntryField}" Tag="{Binding (conv:FieldFeedback.HasValue), ElementName=EditSectionChoice}">
+                                        <DockPanel>
+                                            <icons:PackIconMaterial Kind="FileTree" Style="{StaticResource Lookup.NameIcon}"/>
+                                            <dxe:ComboBoxEdit x:Name="EditSectionChoice" DisplayMember="Name" ValueMember="Id" SubstituteDisplayFilter="ArabicLookup_SubstituteDisplayFilter" IncrementalFiltering="True" FilterCondition="StartsWith" IsTextEditable="True" ValidateOnTextInput="False" ImmediatePopup="True" AutoComplete="False" Style="{StaticResource Furniture.LookupCombo}" NullText="ابحث عن القسم أو الوحدة" AutomationProperties.Name="قسم بند الأثاث"/>
+                                        </DockPanel>
+                                    </Border>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Margin="5,0">
+                                    <TextBlock Text="نوع الأثاث" Style="{StaticResource Furniture.Label}"/>
+                                    <Border Style="{StaticResource Furniture.EntryField}" Tag="{Binding (conv:FieldFeedback.HasValue), ElementName=EditTypeChoice}">
+                                        <DockPanel>
+                                            <icons:PackIconMaterial Kind="ShapeOutline" Style="{StaticResource Lookup.NameIcon}"/>
+                                            <dxe:ComboBoxEdit x:Name="EditTypeChoice" DisplayMember="Name" ValueMember="Id" SelectedIndexChanged="EditType_Changed" SubstituteDisplayFilter="ArabicLookup_SubstituteDisplayFilter" IncrementalFiltering="True" FilterCondition="StartsWith" IsTextEditable="True" ValidateOnTextInput="False" ImmediatePopup="True" AutoComplete="False" Style="{StaticResource Furniture.LookupCombo}" NullText="ابحث عن نوع الأثاث" AutomationProperties.Name="نوع بند الأثاث"/>
+                                        </DockPanel>
+                                    </Border>
+                                </StackPanel>
+                                <StackPanel Grid.Column="3" Margin="5,0">
+                                    <TextBlock Text="باركود" Style="{StaticResource Furniture.Label}"/>
+                                    <Border Style="{StaticResource Furniture.EntryField}" Tag="{Binding (conv:FieldFeedback.HasValue), ElementName=EditBarcodeInput}">
+                                        <DockPanel>
+                                            <icons:PackIconMaterial Kind="Barcode" Style="{StaticResource Lookup.NameIcon}"/>
+                                            <dxe:TextEdit x:Name="EditBarcodeInput" MaxLength="200" Style="{StaticResource Furniture.DevExpressInput}" EditValueChanged="EditBarcode_Changed" PreviewKeyDown="EditBarcode_PreviewKeyDown" AutomationProperties.Name="باركود بند الأثاث"/>
+                                        </DockPanel>
+                                    </Border>
+                                </StackPanel>
+                                <StackPanel Grid.Column="4" Margin="5,0">
+                                    <TextBlock Text="الكمية" Style="{StaticResource Furniture.Label}"/>
+                                    <Border Style="{StaticResource Furniture.EntryField}" Tag="{Binding (conv:FieldFeedback.HasValue), ElementName=EditQuantityInput}">
+                                        <dxe:SpinEdit x:Name="EditQuantityInput" MinValue="1" MaxValue="1000000" Increment="1" IsFloatValue="False" EditValue="1" Style="{StaticResource Furniture.DevExpressInput}" AutomationProperties.Name="كمية بند الأثاث"/>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                            <StackPanel Grid.Row="1" Margin="5,12,5,0">
+                                <TextBlock Text="ملاحظات" Style="{StaticResource Furniture.Label}"/>
+                                <Border Style="{StaticResource Furniture.EntryField}" Tag="{Binding (conv:FieldFeedback.HasValue), ElementName=EditNotesInput}">
+                                    <DockPanel>
+                                        <icons:PackIconMaterial Kind="NoteTextOutline" Style="{StaticResource Lookup.NameIcon}"/>
+                                        <dxe:TextEdit x:Name="EditNotesInput" MaxLength="50" Style="{StaticResource Furniture.DevExpressInput}" AutomationProperties.Name="ملاحظات بند الأثاث"/>
+                                    </DockPanel>
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,15,0,0">
+                                <dx:SimpleButton Click="SaveDetailEdit_Click" Style="{StaticResource Dcms.PrimaryButton}" MinWidth="160" Height="50" Margin="5">
+                                    <StackPanel Orientation="Horizontal">
+                                        <icons:PackIconMaterial Kind="ContentSaveOutline" Width="19" Height="19" Margin="0,0,7,0"/>
+                                        <TextBlock Text="حفظ التعديل"/>
+                                    </StackPanel>
+                                </dx:SimpleButton>
+                                <dx:SimpleButton Click="CancelDetailEdit_Click" Style="{StaticResource Dcms.SecondaryButton}" MinWidth="130" Height="50" Margin="5">
+                                    <StackPanel Orientation="Horizontal">
+                                        <icons:PackIconMaterial Kind="Close" Width="19" Height="19" Margin="0,0,7,0"/>
+                                        <TextBlock Text="إلغاء"/>
+                                    </StackPanel>
+                                </dx:SimpleButton>
+                            </StackPanel>
+                        </Grid>
+                    </DockPanel>
+                </Border>
+            </mah:Flyout>
+            <!-- يعرض معاينة القالب الأصلي للسجل المحدد ثم يحرر مستند الطباعة عند الإغلاق. -->
+            <mah:Flyout x:Name="PrintFlyout" Style="{StaticResource Maintenance.Flyout}" IsOpenChanged="PrintFlyout_Changed">
+                <Border Style="{StaticResource Maintenance.Flyout.Card}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Background="#213F6A" CornerRadius="17,17,0,0" Padding="18,14">
+                            <DockPanel FlowDirection="LeftToRight">
+                                <dx:SimpleButton DockPanel.Dock="Left" Click="ClosePrint_Click" Style="{StaticResource Dcms.WindowButton}" ToolTip="إغلاق المعاينة">
+                                    <icons:PackIconMaterial Kind="Close" Width="22" Height="22"/>
+                                </dx:SimpleButton>
+                                <StackPanel Orientation="Horizontal" FlowDirection="RightToLeft" HorizontalAlignment="Right">
+                                    <icons:PackIconMaterial Kind="FileDocumentCheckOutline" Foreground="#EACD8C" Width="27" Height="27" Margin="0,0,10,0"/>
+                                    <TextBlock Text="معاينة كشف الأثاث" Foreground="White" FontSize="20" FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <dxp:DocumentPreviewControl x:Name="PrintPreview"/>
+                    </DockPanel>
+                </Border>
+            </mah:Flyout>
         </mah:FlyoutsControl>
     </mah:MetroWindow.Flyouts>
     <Grid Background="#F4F6FA">
@@ -654,18 +817,6 @@
                             <TextBlock Text="حصر جديد"/>
                         </StackPanel>
                     </dx:SimpleButton>
-                    <dx:SimpleButton Click="Search_Click" Style="{StaticResource Dcms.SecondaryButton}" MinWidth="110" Margin="4">
-                        <StackPanel Orientation="Horizontal">
-                            <icons:PackIconMaterial Kind="Magnify" Width="18" Height="18" Margin="0,0,6,0"/>
-                            <TextBlock Text="بحث"/>
-                        </StackPanel>
-                    </dx:SimpleButton>
-                    <dx:SimpleButton Click="Refresh_Click" Style="{StaticResource Dcms.SecondaryButton}" MinWidth="110" Margin="4">
-                        <StackPanel Orientation="Horizontal">
-                            <icons:PackIconMaterial Kind="Refresh" Width="18" Height="18" Margin="0,0,6,0"/>
-                            <TextBlock Text="تحديث"/>
-                        </StackPanel>
-                    </dx:SimpleButton>
                 </StackPanel>
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -692,19 +843,28 @@
                             <DatePicker x:Name="ToDate" Style="{StaticResource Furniture.Date}" AutomationProperties.Name="البحث إلى تاريخ"/>
                         </DockPanel>
                     </Border>
-                    <Border Grid.Column="3" Style="{StaticResource Furniture.EntryField}" Margin="4,0" Tag="{Binding (conv:FieldFeedback.HasValue), ElementName=RecordsSearch}">
-                        <DockPanel>
-                            <icons:PackIconMaterial Kind="Magnify" Style="{StaticResource Lookup.NameIcon}"/>
-                            <dxg:GridSearchControl x:Name="RecordsSearch" View="{Binding ElementName=RecordsView, Mode=OneTime}" Style="{StaticResource Lookup.NameSearch}" NullText="ابحث في الحصر وبنوده" AutomationProperties.Name="بحث في سجلات الحصر"/>
-                        </DockPanel>
-                    </Border>
+                    <!-- زر البحث يحل محل خانة البحث النصية، ويستخدم المقر والتاريخ المحددين لتحديث الكشوف. -->
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" HorizontalAlignment="Stretch">
+                        <dx:SimpleButton Click="Search_Click" Style="{StaticResource Dcms.SecondaryButton}" Margin="4,0" MinWidth="120" AutomationProperties.Name="بحث في سجلات الحصر">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <icons:PackIconMaterial Kind="Magnify" Width="18" Height="18" Margin="0,0,6,0"/>
+                                <TextBlock Text="بحث"/>
+                            </StackPanel>
+                        </dx:SimpleButton>
+                        <dx:SimpleButton x:Name="PrintSearchButton" Click="PrintSearchResults_Click" Style="{StaticResource Dcms.SecondaryButton}" Margin="4,0" MinWidth="180" IsEnabled="False" AutomationProperties.Name="طباعة كشوف الحصر المعروضة">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <icons:PackIconMaterial Kind="PrinterOutline" Width="18" Height="18" Margin="0,0,6,0"/>
+                                <TextBlock Text="طباعة نموذج الحصر"/>
+                            </StackPanel>
+                        </dx:SimpleButton>
+                    </StackPanel>
                 </Grid>
             </DockPanel>
         </Border>
         <Border Grid.Row="2" Margin="20,0,20,10" Background="White" BorderBrush="#D6DFED" BorderThickness="1" CornerRadius="15" Padding="8">
             <dxg:GridControl x:Name="RecordsGrid" AutoGenerateColumns="None" SelectionMode="Row" MouseDoubleClick="Record_DoubleClick" AllowColumnMRUFilterList="False" AllowMRUFilterList="False">
                 <dxg:GridControl.View>
-                    <dxg:TableView x:Name="RecordsView" AllowEditing="False" ShowGroupPanel="False" ShowIndicator="False" ShowColumnHeaders="False" ShowDetailButtons="True" AutoWidth="True" ShowSearchPanelMode="Never" HeaderHorizontalAlignment="Center" RowMinHeight="42" HeaderPanelMinHeight="42" NavigationStyle="Row" SearchStringToFilterCriteria="Records_SearchStringToFilterCriteria" />
+                    <dxg:TableView x:Name="RecordsView" AllowEditing="False" ShowGroupPanel="False" ShowIndicator="False" ShowColumnHeaders="False" ShowDetailButtons="True" AlternateRowBackground="#F2F6FC" AutoWidth="True" ShowSearchPanelMode="Never" HeaderHorizontalAlignment="Center" RowMinHeight="42" HeaderPanelMinHeight="42" NavigationStyle="Row" SearchStringToFilterCriteria="Records_SearchStringToFilterCriteria" />
                 </dxg:GridControl.View>
                 <dxg:GridControl.Columns>
                     <dxg:GridColumn FieldName="Id" Header="" Width="*" MinWidth="800" HorizontalHeaderContentAlignment="Center">
@@ -726,7 +886,7 @@
                         <dxg:DataControlDetailDescriptor.DataControl>
                             <dxg:GridControl AutoGenerateColumns="None" SelectionMode="Row" AutoExpandAllGroups="True" AllowColumnMRUFilterList="False" AllowMRUFilterList="False">
                                 <dxg:GridControl.View>
-                                    <dxg:TableView AllowEditing="False" ShowGroupPanel="False" ShowIndicator="False" ShowColumnHeaders="True" ColumnHeaderStyle="{StaticResource Furniture.HiddenNativeHeader}" ShowHorizontalLines="True" ShowVerticalLines="True" AutoWidth="True" GroupRowTemplate="{StaticResource Furniture.GroupRow}" HeaderHorizontalAlignment="Center" RowMinHeight="42" HeaderPanelMinHeight="0" NavigationStyle="Row" />
+                                    <dxg:TableView AllowEditing="False" ShowGroupPanel="False" ShowIndicator="False" ShowColumnHeaders="True" ColumnHeaderStyle="{StaticResource Furniture.HiddenNativeHeader}" ShowHorizontalLines="True" ShowVerticalLines="True" AlternateRowBackground="#F2F6FC" AutoWidth="True" GroupRowTemplate="{StaticResource Furniture.GroupRow}" HeaderHorizontalAlignment="Center" RowMinHeight="42" HeaderPanelMinHeight="0" NavigationStyle="Row" />
                                 </dxg:GridControl.View>
                                 <dxg:GridControl.Columns>
                                     <dxg:GridColumn FieldName="Management"

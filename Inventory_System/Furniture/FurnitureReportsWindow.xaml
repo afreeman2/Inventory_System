@@ -1,0 +1,296 @@
+<mah:MetroWindow x:Class="Inventory_System.Furniture.FurnitureReportsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:mah="http://metro.mahapps.com/winfx/xaml/controls"
+    xmlns:dx="http://schemas.devexpress.com/winfx/2008/xaml/core"
+    xmlns:dxg="http://schemas.devexpress.com/winfx/2008/xaml/grid"
+    xmlns:dxe="http://schemas.devexpress.com/winfx/2008/xaml/editors"
+    xmlns:dxp="http://schemas.devexpress.com/winfx/2008/xaml/printing"
+    xmlns:icons="http://metro.mahapps.com/winfx/xaml/iconpacks"
+    xmlns:conv="clr-namespace:Inventory_System.converts"
+    xmlns:vm="clr-namespace:Inventory_System.viewo_Model"
+    Title="تقارير حصر الأثاث" Width="1920" Height="1080" MinWidth="1180" MinHeight="720"
+    WindowState="Maximized" ResizeMode="CanResize" WindowStartupLocation="CenterOwner"
+    ShowTitleBar="False" ShowMinButton="False" ShowMaxRestoreButton="False" ShowCloseButton="False"
+    WindowStyle="None" AllowsTransparency="True" Background="Transparent" BorderThickness="0"
+    FlowDirection="RightToLeft" FontFamily="Segoe UI" FontSize="14" UseLayoutRounding="True"
+    SnapsToDevicePixels="True" dx:ThemeManager.ThemeName="Win11Light"
+    vm:RoundedWindowFrame.Enabled="True" Loaded="Window_Loaded" Closing="Window_Closing" PreviewKeyDown="Window_KeyDown">
+    <mah:MetroWindow.Resources>
+        <Style x:Key="Furniture.ReportLookup" TargetType="dxe:ComboBoxEdit">
+            <Setter Property="ShowBorder" Value="False"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="MinHeight" Value="48"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Foreground" Value="#253A62"/>
+            <Setter Property="conv:FieldFeedback.Enabled" Value="True"/>
+            <Setter Property="Validation.ErrorTemplate" Value="{StaticResource Validation.FieldError}"/>
+        </Style>
+        <Style x:Key="Furniture.ReportDate" TargetType="dxe:DateEdit">
+            <Setter Property="ShowBorder" Value="False"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="MinHeight" Value="48"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="Foreground" Value="#253A62"/>
+            <Setter Property="Mask" Value="dd/MM/yyyy"/>
+            <Setter Property="MaskUseAsDisplayFormat" Value="True"/>
+            <Setter Property="conv:FieldFeedback.Enabled" Value="True"/>
+            <Setter Property="Validation.ErrorTemplate" Value="{StaticResource Validation.FieldError}"/>
+        </Style>
+        <Style x:Key="Furniture.ReportLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#253A62"/>
+            <Setter Property="Margin" Value="2,0,0,5"/>
+        </Style>
+        <Style x:Key="Furniture.ReportFilterCheck" TargetType="CheckBox">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#253A62"/>
+            <Setter Property="Margin" Value="2,0,0,5"/>
+            <Setter Property="HorizontalContentAlignment" Value="Right"/>
+        </Style>
+        <Style x:Key="Furniture.ReportField" TargetType="Border" BasedOn="{StaticResource Lookup.NameField}">
+            <Setter Property="MinHeight" Value="52"/>
+            <Setter Property="CornerRadius" Value="13"/>
+            <Setter Property="Padding" Value="8,1"/>
+        </Style>
+        <Style x:Key="Furniture.ReportIcon" TargetType="icons:PackIconMaterial">
+            <Setter Property="Width" Value="20"/>
+            <Setter Property="Height" Value="20"/>
+            <Setter Property="Foreground" Value="#3561A5"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+        </Style>
+        <Style x:Key="Furniture.ReportHeader" TargetType="dxg:GridColumnHeader">
+            <Setter Property="Background" Value="#213F6A"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="BorderBrush" Value="#55759E"/>
+            <Setter Property="BorderThickness" Value="0,0,1,1"/>
+            <Setter Property="Padding" Value="8,5"/>
+        </Style>
+        <Style x:Key="Furniture.ReportRecordField" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#213F6A"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+        <Style x:Key="Furniture.ReportRecordIcon" TargetType="icons:PackIconMaterial">
+            <Setter Property="Width" Value="18"/>
+            <Setter Property="Height" Value="18"/>
+            <Setter Property="Foreground" Value="#2F619C"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,6,0"/>
+        </Style>
+        <!-- يعرض معلومات الحصر كبطاقة مستقلة مثل رأس السجل في شاشة الحصر. -->
+        <DataTemplate x:Key="Furniture.ReportRecordHeader">
+            <Border Background="#EAF1FA" BorderBrush="#B7CBE6" BorderThickness="1" CornerRadius="8" Padding="12,7" Margin="4">
+                <Grid FlowDirection="RightToLeft">
+                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/><ColumnDefinition/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <DockPanel>
+                        <icons:PackIconMaterial DockPanel.Dock="Left" Kind="Identifier" Style="{StaticResource Furniture.ReportRecordIcon}"/>
+                        <TextBlock Style="{StaticResource Furniture.ReportRecordField}" FontSize="16" FontWeight="Bold"><Run Text="رقم الحصر: "/><Run Text="{Binding RowData.Row.Id}" FlowDirection="LeftToRight"/></TextBlock>
+                    </DockPanel>
+                    <DockPanel Grid.Column="1">
+                        <icons:PackIconMaterial DockPanel.Dock="Left" Kind="CalendarMonthOutline" Style="{StaticResource Furniture.ReportRecordIcon}"/>
+                        <TextBlock Style="{StaticResource Furniture.ReportRecordField}" FontWeight="SemiBold"><Run Text="التاريخ: "/><Run Text="{Binding RowData.Row.DateText}" FlowDirection="LeftToRight"/></TextBlock>
+                    </DockPanel>
+                    <DockPanel Grid.Column="2">
+                        <icons:PackIconMaterial DockPanel.Dock="Left" Kind="OfficeBuildingOutline" Style="{StaticResource Furniture.ReportRecordIcon}"/>
+                        <TextBlock Style="{StaticResource Furniture.ReportRecordField}" FontWeight="SemiBold" ToolTip="{Binding RowData.Row.Building}"><Run Text="المقر: "/><Run Text="{Binding RowData.Row.Building}"/></TextBlock>
+                    </DockPanel>
+                    <DockPanel Grid.Column="3">
+                        <icons:PackIconMaterial DockPanel.Dock="Left" Kind="ShapeOutline" Style="{StaticResource Furniture.ReportRecordIcon}"/>
+                        <TextBlock Style="{StaticResource Furniture.ReportRecordField}" FontWeight="SemiBold"><Run Text="عدد الأنواع: "/><Run Text="{Binding RowData.Row.LineCount}" FlowDirection="LeftToRight"/></TextBlock>
+                    </DockPanel>
+                    <DockPanel Grid.Column="4">
+                        <icons:PackIconMaterial DockPanel.Dock="Left" Kind="Counter" Style="{StaticResource Furniture.ReportRecordIcon}"/>
+                        <TextBlock Style="{StaticResource Furniture.ReportRecordField}" FontWeight="SemiBold"><Run Text="إجمالي العدد: "/><Run Text="{Binding RowData.Row.Quantity}" FlowDirection="LeftToRight"/></TextBlock>
+                    </DockPanel>
+                    <DockPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="5" Margin="0,6,0,0">
+                        <icons:PackIconMaterial DockPanel.Dock="Left" Kind="TextBoxOutline" Style="{StaticResource Furniture.ReportRecordIcon}"/>
+                        <TextBlock Style="{StaticResource Furniture.ReportRecordField}" FontWeight="SemiBold" ToolTip="{Binding RowData.Row.Description}"><Run Text="بيان الحصر: "/><Run Text="{Binding RowData.Row.Description}"/></TextBlock>
+                    </DockPanel>
+                </Grid>
+            </Border>
+        </DataTemplate>
+    </mah:MetroWindow.Resources>
+    <mah:MetroWindow.Flyouts>
+        <mah:FlyoutsControl>
+            <mah:Flyout x:Name="PrintFlyout" Style="{StaticResource Maintenance.Flyout}" IsOpenChanged="PrintFlyout_Changed">
+                <Border Style="{StaticResource Maintenance.Flyout.Card}">
+                    <DockPanel>
+                        <Border DockPanel.Dock="Top" Background="#213F6A" CornerRadius="17,17,0,0" Padding="18,14">
+                            <DockPanel FlowDirection="LeftToRight">
+                                <dx:SimpleButton DockPanel.Dock="Left" Click="ClosePrint_Click" Style="{StaticResource Dcms.WindowButton}" ToolTip="إغلاق المعاينة">
+                                    <icons:PackIconMaterial Kind="Close" Width="22" Height="22"/>
+                                </dx:SimpleButton>
+                                <StackPanel Orientation="Horizontal" FlowDirection="RightToLeft" HorizontalAlignment="Right">
+                                    <icons:PackIconMaterial Kind="FileDocumentCheckOutline" Foreground="#EACD8C" Width="27" Height="27" Margin="0,0,10,0"/>
+                                    <TextBlock Text="معاينة تقرير الأثاث" Foreground="White" FontSize="20" FontWeight="SemiBold"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <dxp:DocumentPreviewControl x:Name="PrintPreview"/>
+                    </DockPanel>
+                </Border>
+            </mah:Flyout>
+        </mah:FlyoutsControl>
+    </mah:MetroWindow.Flyouts>
+    <Grid Background="#F2F5FA" Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <Border Grid.Row="0" Background="#213F6A" CornerRadius="16,16,0,0" Padding="18,13">
+            <DockPanel FlowDirection="LeftToRight">
+                <dx:SimpleButton DockPanel.Dock="Left" Click="Close_Click" Style="{StaticResource Dcms.WindowButton}" ToolTip="إغلاق التقارير">
+                    <icons:PackIconMaterial Kind="Close" Width="21" Height="21"/>
+                </dx:SimpleButton>
+                <StackPanel Orientation="Horizontal" FlowDirection="RightToLeft" HorizontalAlignment="Right">
+                    <icons:PackIconMaterial Kind="FileChartOutline" Foreground="#EACD8C" Width="27" Height="27" Margin="0,0,10,0"/>
+                    <StackPanel>
+                        <TextBlock Text="تقارير حصر الأثاث" Foreground="White" FontSize="21" FontWeight="SemiBold"/>
+                        <TextBlock Text="استعراض بنود الحصر حسب المقر والتاريخ والإدارة والصنف" Foreground="#D5E1F1" FontSize="13" Margin="0,3,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <Border Grid.Row="1" Margin="0,12,0,10" Background="White" BorderBrush="#D4DFEF" BorderThickness="1" CornerRadius="14" Padding="16,12">
+            <Grid>
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.4*"/><ColumnDefinition Width="1*"/><ColumnDefinition Width="1*"/>
+                    <ColumnDefinition Width="1.45*"/><ColumnDefinition Width="1.2*"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Row="0" Grid.Column="0" Margin="5,0">
+                    <CheckBox x:Name="BuildingFilterCheck" IsChecked="False" Checked="FilterCheck_Changed" Unchecked="FilterCheck_Changed" Content="حسب المقر" Style="{StaticResource Furniture.ReportFilterCheck}"/>
+                    <Border Style="{StaticResource Furniture.ReportField}"><DockPanel>
+                        <icons:PackIconMaterial Kind="OfficeBuildingOutline" Style="{StaticResource Furniture.ReportIcon}"/>
+                        <dxe:ComboBoxEdit x:Name="BuildingChoice" IsEnabled="False" DisplayMember="Name" ValueMember="Id" SubstituteDisplayFilter="ArabicLookup_SubstituteDisplayFilter" IncrementalFiltering="True" FilterCondition="StartsWith" IsTextEditable="True" ValidateOnTextInput="False" ImmediatePopup="True" AutoComplete="False" Style="{StaticResource Furniture.ReportLookup}" NullText="كل المقرات" AutomationProperties.Name="تصفية حسب المقر"/>
+                    </DockPanel></Border>
+                </StackPanel>
+                <StackPanel Grid.Row="0" Grid.Column="1" Margin="5,0">
+                    <CheckBox x:Name="DateFilterCheck" IsChecked="False" Checked="FilterCheck_Changed" Unchecked="FilterCheck_Changed" Content="حسب الفترة" Style="{StaticResource Furniture.ReportFilterCheck}"/>
+                    <Border Style="{StaticResource Furniture.ReportField}"><DockPanel>
+                        <icons:PackIconMaterial Kind="CalendarStart" Style="{StaticResource Furniture.ReportIcon}"/>
+                        <dxe:DateEdit x:Name="FromDate" IsEnabled="False" Style="{StaticResource Furniture.ReportDate}" NullText="بداية المدة" AutomationProperties.Name="بداية مدة التقرير"/>
+                    </DockPanel></Border>
+                </StackPanel>
+                <StackPanel Grid.Row="0" Grid.Column="2" Margin="5,0">
+                    <TextBlock Text="إلى تاريخ" Style="{StaticResource Furniture.ReportLabel}"/>
+                    <Border Style="{StaticResource Furniture.ReportField}"><DockPanel>
+                        <icons:PackIconMaterial Kind="CalendarEnd" Style="{StaticResource Furniture.ReportIcon}"/>
+                        <dxe:DateEdit x:Name="ToDate" IsEnabled="False" Style="{StaticResource Furniture.ReportDate}" NullText="نهاية المدة" AutomationProperties.Name="نهاية مدة التقرير"/>
+                    </DockPanel></Border>
+                </StackPanel>
+                <StackPanel Grid.Row="0" Grid.Column="3" Margin="5,0">
+                    <CheckBox x:Name="TypeFilterCheck" IsChecked="False" Checked="FilterCheck_Changed" Unchecked="FilterCheck_Changed" Content="حسب نوع الأثاث" Style="{StaticResource Furniture.ReportFilterCheck}"/>
+                    <Border Style="{StaticResource Furniture.ReportField}"><DockPanel>
+                        <icons:PackIconMaterial Kind="ShapeOutline" Style="{StaticResource Furniture.ReportIcon}"/>
+                        <dxe:ComboBoxEdit x:Name="TypeChoice" IsEnabled="False" DisplayMember="Name" ValueMember="Id" SubstituteDisplayFilter="ArabicLookup_SubstituteDisplayFilter" IncrementalFiltering="True" FilterCondition="StartsWith" IsTextEditable="True" ValidateOnTextInput="False" ImmediatePopup="True" AutoComplete="False" Style="{StaticResource Furniture.ReportLookup}" NullText="كل أنواع الأثاث" AutomationProperties.Name="تصفية حسب نوع الأثاث"/>
+                    </DockPanel></Border>
+                </StackPanel>
+                <StackPanel Grid.Row="0" Grid.Column="4" Margin="5,0">
+                    <CheckBox x:Name="ManagementFilterCheck" IsChecked="False" Checked="FilterCheck_Changed" Unchecked="FilterCheck_Changed" Content="حسب الإدارة" Style="{StaticResource Furniture.ReportFilterCheck}"/>
+                    <Border Style="{StaticResource Furniture.ReportField}"><DockPanel>
+                        <icons:PackIconMaterial Kind="Domain" Style="{StaticResource Furniture.ReportIcon}"/>
+                        <dxe:ComboBoxEdit x:Name="ManagementChoice" IsEnabled="False" DisplayMember="Name" ValueMember="Id" SelectedIndexChanged="Management_Changed" SubstituteDisplayFilter="ArabicLookup_SubstituteDisplayFilter" IncrementalFiltering="True" FilterCondition="StartsWith" IsTextEditable="True" ValidateOnTextInput="False" ImmediatePopup="True" AutoComplete="False" Style="{StaticResource Furniture.ReportLookup}" NullText="كل الإدارات" AutomationProperties.Name="تصفية حسب الإدارة"/>
+                    </DockPanel></Border>
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Margin="5,9,5,0">
+                    <CheckBox x:Name="SectionFilterCheck" IsChecked="False" Checked="FilterCheck_Changed" Unchecked="FilterCheck_Changed" Content="حسب القسم أو الوحدة" Style="{StaticResource Furniture.ReportFilterCheck}"/>
+                    <Border Style="{StaticResource Furniture.ReportField}"><DockPanel>
+                        <icons:PackIconMaterial Kind="FileTree" Style="{StaticResource Furniture.ReportIcon}"/>
+                        <dxe:ComboBoxEdit x:Name="SectionChoice" IsEnabled="False" DisplayMember="Name" ValueMember="Id" SubstituteDisplayFilter="ArabicLookup_SubstituteDisplayFilter" IncrementalFiltering="True" FilterCondition="StartsWith" IsTextEditable="True" ValidateOnTextInput="False" ImmediatePopup="True" AutoComplete="False" Style="{StaticResource Furniture.ReportLookup}" NullText="كل الأقسام والوحدات" AutomationProperties.Name="تصفية حسب القسم أو الوحدة"/>
+                    </DockPanel></Border>
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.Column="2" Grid.ColumnSpan="3" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="5,9,5,0">
+                    <dx:SimpleButton Click="Search_Click" Style="{StaticResource Dcms.PrimaryButton}" MinWidth="135" Height="49" Margin="4,0">
+                        <StackPanel Orientation="Horizontal"><icons:PackIconMaterial Kind="Magnify" Width="19" Height="19" Margin="0,0,7,0"/><TextBlock Text="بحث"/></StackPanel>
+                    </dx:SimpleButton>
+                    <dx:SimpleButton Click="ClearFilters_Click" Style="{StaticResource Dcms.SecondaryButton}" MinWidth="135" Height="49" Margin="4,0">
+                        <StackPanel Orientation="Horizontal"><icons:PackIconMaterial Kind="FilterRemoveOutline" Width="19" Height="19" Margin="0,0,7,0"/><TextBlock Text="مسح المعايير"/></StackPanel>
+                    </dx:SimpleButton>
+                    <ComboBox x:Name="PrintModeChoice" Width="245" Height="49" Margin="4,0" VerticalContentAlignment="Center"
+                              AutomationProperties.Name="نوع قالب طباعة تقرير الأثاث">
+                        <ComboBoxItem Tag="Furniture_ge.repx" IsSelected="True">
+                            <StackPanel Orientation="Horizontal"><icons:PackIconMaterial Kind="ViewList" Width="18" Height="18" Margin="0,0,7,0"/><TextBlock Text="الكشف الحالي"/></StackPanel>
+                        </ComboBoxItem>
+                        <ComboBoxItem Tag="Furniture_all.repx">
+                            <StackPanel Orientation="Horizontal"><icons:PackIconMaterial Kind="CalendarRange" Width="18" Height="18" Margin="0,0,7,0"/><TextBlock Text="حسب التاريخ"/></StackPanel>
+                        </ComboBoxItem>
+                        <ComboBoxItem Tag="Furniture_fut.repx">
+                            <StackPanel Orientation="Horizontal"><icons:PackIconMaterial Kind="ShapeOutline" Width="18" Height="18" Margin="0,0,7,0"/><TextBlock Text="حسب الصنف"/></StackPanel>
+                        </ComboBoxItem>
+                        <ComboBoxItem Tag="Furniture_mng.repx">
+                            <StackPanel Orientation="Horizontal"><icons:PackIconMaterial Kind="Domain" Width="18" Height="18" Margin="0,0,7,0"/><TextBlock Text="حسب الإدارة أو القسم"/></StackPanel>
+                        </ComboBoxItem>
+                    </ComboBox>
+                    <dx:SimpleButton x:Name="PrintButton" Click="Print_Click" Style="{StaticResource Dcms.SecondaryButton}" MinWidth="160" Height="49" Margin="4,0" IsEnabled="False">
+                        <StackPanel Orientation="Horizontal"><icons:PackIconMaterial Kind="PrinterOutline" Width="19" Height="19" Margin="0,0,7,0"/><TextBlock Text="معاينة وطباعة"/></StackPanel>
+                    </dx:SimpleButton>
+                </StackPanel>
+            </Grid>
+        </Border>
+        <UniformGrid Grid.Row="2" Columns="3" Margin="0,0,0,10">
+            <Border Background="#EAF1FA" BorderBrush="#C8D7EB" BorderThickness="1" CornerRadius="12" Margin="4" Padding="12,8">
+                <DockPanel><icons:PackIconMaterial Kind="FormatListNumbered" Width="21" Height="21" Foreground="#3561A5" Margin="0,0,8,0"/><TextBlock Text="عدد البنود" Foreground="#526580"/><TextBlock x:Name="RowsCountText" Text="—" FontSize="17" FontWeight="Bold" Foreground="#213F6A" HorizontalAlignment="Left"/></DockPanel>
+            </Border>
+            <Border Background="#EDF6F2" BorderBrush="#CCE2D5" BorderThickness="1" CornerRadius="12" Margin="4" Padding="12,8">
+                <DockPanel><icons:PackIconMaterial Kind="ShapeOutline" Width="21" Height="21" Foreground="#378267" Margin="0,0,8,0"/><TextBlock Text="عدد الأنواع" Foreground="#526580"/><TextBlock x:Name="TypesCountText" Text="—" FontSize="17" FontWeight="Bold" Foreground="#28634E" HorizontalAlignment="Left"/></DockPanel>
+            </Border>
+            <Border Background="#FFF5E4" BorderBrush="#E8D5A9" BorderThickness="1" CornerRadius="12" Margin="4" Padding="12,8">
+                <DockPanel><icons:PackIconMaterial Kind="Counter" Width="21" Height="21" Foreground="#AC7C27" Margin="0,0,8,0"/><TextBlock Text="إجمالي الكمية" Foreground="#526580"/><TextBlock x:Name="QuantityTotalText" Text="—" FontSize="17" FontWeight="Bold" Foreground="#805D20" HorizontalAlignment="Left"/></DockPanel>
+            </Border>
+        </UniformGrid>
+        <Border Grid.Row="3" Background="White" BorderBrush="#D4DFEF" BorderThickness="1" CornerRadius="14" Padding="7">
+            <dxg:GridControl x:Name="ReportGrid" AutoGenerateColumns="None" SelectionMode="Row" AllowColumnMRUFilterList="False" AllowMRUFilterList="False">
+                <dxg:GridControl.View>
+                    <dxg:TableView AllowEditing="False" ShowGroupPanel="False" ShowIndicator="False" ShowColumnHeaders="False" ShowDetailButtons="True" AlternateRowBackground="#F2F6FC" AutoWidth="True" RowMinHeight="42" NavigationStyle="Row"/>
+                </dxg:GridControl.View>
+                <dxg:GridControl.Columns>
+                    <dxg:GridColumn FieldName="Id" Header="" Width="*" MinWidth="800" HorizontalHeaderContentAlignment="Center">
+                        <dxg:GridColumn.CellTemplate><DataTemplate><ContentControl Content="{Binding}" ContentTemplate="{StaticResource Furniture.ReportRecordHeader}"/></DataTemplate></dxg:GridColumn.CellTemplate>
+                    </dxg:GridColumn>
+                </dxg:GridControl.Columns>
+                <dxg:GridControl.DetailDescriptor>
+                    <dxg:DataControlDetailDescriptor ItemsSourcePath="Details" Margin="8">
+                        <dxg:DataControlDetailDescriptor.DataControl>
+                            <dxg:GridControl AutoGenerateColumns="None" SelectionMode="Row" AllowColumnMRUFilterList="False" AllowMRUFilterList="False">
+                                <dxg:GridControl.View>
+                                    <dxg:TableView AllowEditing="False" ShowGroupPanel="False" ShowIndicator="False" ShowColumnHeaders="True" ColumnHeaderStyle="{StaticResource Furniture.ReportHeader}" ShowHorizontalLines="True" ShowVerticalLines="True" AlternateRowBackground="#F2F6FC" AutoWidth="True" RowMinHeight="40" NavigationStyle="Row"/>
+                                </dxg:GridControl.View>
+                                <dxg:GridControl.Columns>
+                                    <dxg:GridColumn FieldName="Management" Header="الإدارة" Width="1.1*" HorizontalHeaderContentAlignment="Center"><dxg:GridColumn.EditSettings><dxe:TextEditSettings HorizontalContentAlignment="Center"/></dxg:GridColumn.EditSettings></dxg:GridColumn>
+                                    <dxg:GridColumn FieldName="Section" Header="القسم أو الوحدة" Width="1.1*" HorizontalHeaderContentAlignment="Center"><dxg:GridColumn.EditSettings><dxe:TextEditSettings HorizontalContentAlignment="Center"/></dxg:GridColumn.EditSettings></dxg:GridColumn>
+                                    <dxg:GridColumn FieldName="Type" Header="نوع الأثاث" Width="1.3*" HorizontalHeaderContentAlignment="Center"><dxg:GridColumn.EditSettings><dxe:TextEditSettings HorizontalContentAlignment="Center"/></dxg:GridColumn.EditSettings></dxg:GridColumn>
+                                    <dxg:GridColumn FieldName="Count" Header="الكمية" Width="0.55*" HorizontalHeaderContentAlignment="Center"><dxg:GridColumn.EditSettings><dxe:TextEditSettings HorizontalContentAlignment="Center"/></dxg:GridColumn.EditSettings></dxg:GridColumn>
+                                    <dxg:GridColumn FieldName="Notes" Header="ملاحظات" Width="1.3*" HorizontalHeaderContentAlignment="Center"><dxg:GridColumn.EditSettings><dxe:TextEditSettings HorizontalContentAlignment="Center"/></dxg:GridColumn.EditSettings></dxg:GridColumn>
+                                </dxg:GridControl.Columns>
+                            </dxg:GridControl>
+                        </dxg:DataControlDetailDescriptor.DataControl>
+                    </dxg:DataControlDetailDescriptor>
+                </dxg:GridControl.DetailDescriptor>
+            </dxg:GridControl>
+        </Border>
+        <Border Grid.Row="4" Background="Transparent" Padding="6,8,4,2">
+            <TextBlock x:Name="StatusText" Text="حدد معايير التقرير ثم اضغط بحث." Foreground="#64748B" FontSize="13"/>
+        </Border>
+    </Grid>
+</mah:MetroWindow>

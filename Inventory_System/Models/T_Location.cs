@@ -18,4 +18,6 @@ public partial class T_Location
     public virtual T_Branch Branch { get; set; }
 
     public virtual ICollection<T_Inventory_Location> T_Inventory_Locations { get; set; } = new List<T_Inventory_Location>();
+    public virtual ICollection<T_Observer> T_Observers { get; set; } = new List<T_Observer>();
+
 }

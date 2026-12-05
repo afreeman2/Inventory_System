@@ -29,13 +29,14 @@ internal sealed class FurnitureDataStore(Func<Cont_maintContext> createContext, 
             .OrderBy(x => x.Manag).ToListAsync(token);
     }
 
-    public async Task<List<T_Section>> LoadSectionsAsync(short managementId, CancellationToken token = default)
+    public async Task<List<T_Section>> LoadSectionsAsync(short? managementId, CancellationToken token = default)
     {
         await using var db = createContext();
-        return await db.T_Sections.AsNoTracking()
+        var query = db.T_Sections.AsNoTracking()
             .Where(x => x.Branch_ID == scope.BranchId && x.Location_ID == scope.LocationId
-                && x.Location == scope.Location && x.Manag_ID == managementId)
-            .OrderBy(x => x.Secti).ToListAsync(token);
+                && x.Location == scope.Location);
+        if (managementId.HasValue) query = query.Where(x => x.Manag_ID == managementId.Value);
+        return await query.OrderBy(x => x.Secti).ToListAsync(token);
     }
 
     public async Task<List<FurnitureClassChoice>> LoadClassesAsync(CancellationToken token = default)
@@ -67,7 +68,8 @@ internal sealed class FurnitureDataStore(Func<Cont_maintContext> createContext, 
                 .Where(x => x.Branch_ID == scope.BranchId && x.Location_ID == scope.LocationId && x.Location == scope.Location)
                 .OrderBy(x => x.Furniture_Type)
                 .Select(x => new FurnitureCatalogRow(x.Class_id, x.Furniture_Type_ID, x.Furniture_Type,
-                    x.barcode ?? "", x.T_furniture_Class.Class_name, 0)).ToListAsync(token);
+                    x.barcode ?? "", x.T_furniture_Class.Class_name, 0) { TypeCode = x.fut_char ?? string.Empty })
+                .ToListAsync(token);
 
         return await db.T_furniture_Classes.AsNoTracking()
             .Where(x => x.Branch_ID == scope.BranchId && x.Location_ID == scope.LocationId && x.Location == scope.Location)
@@ -75,6 +77,67 @@ internal sealed class FurnitureDataStore(Func<Cont_maintContext> createContext, 
             .Select(x => new FurnitureCatalogRow(x.Class_id, 0, x.Class_name, "", "", x.class_value))
             .ToListAsync(token);
     }
+    #endregion
+
+    #region إنشاء أرقام باركود أنواع الأثاث
+    // يقترح رقمًا جديدًا بتسلسل الفرع، دون حفظه حتى يعتمد المستخدم الصنف.
+    public async Task<string> GetNextTypeBarcodeAsync(CancellationToken token = default)
+    {
+        await using var db = createContext();
+        var codes = await db.T_Furniture_Types.AsNoTracking()
+            // يظل التسلسل فريدًا على مستوى الفرع كما في الواجهة القديمة، حتى مع تعدد مواقع الفرع.
+            .Where(x => x.Branch_ID == scope.BranchId)
+            .Select(x => x.barcode).ToListAsync(token);
+        long next = NextBarcodeSequence(codes);
+        return FormatTypeBarcode(next);
+    }
+
+    // يعيد إنشاء أرقام جميع الأنواع بالتسلسل ضمن نطاق الفرع والموقع الحاليين.
+    public async Task<int> RegenerateTypeBarcodesAsync(CancellationToken token = default)
+    {
+        await using var db = createContext();
+        await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, token);
+        // نستثني رموز الموقع الجاري إعادة إنشائها حتى يبدأ من أول تسلسل متاح له داخل الفرع.
+        // في الفرع 21 يكون أول رمز 21000000000001، مع تجنب رموز المواقع الأخرى.
+        var existingCodes = await db.T_Furniture_Types.AsNoTracking()
+            .Where(x => x.Branch_ID == scope.BranchId
+                && (x.Location_ID != scope.LocationId || x.Location != scope.Location))
+            .Select(x => x.barcode).ToListAsync(token);
+        var types = await db.T_Furniture_Types.Where(x => x.Branch_ID == scope.BranchId
+                && x.Location_ID == scope.LocationId && x.Location == scope.Location)
+            .OrderBy(x => x.Furniture_Type_ID).ToListAsync(token);
+        // يبدأ من 1 إذا لم تحجز المواقع الأخرى تسلسلًا، وتبقى الأرقام فريدة على مستوى الفرع.
+        long sequence = NextBarcodeSequence(existingCodes);
+        foreach (T_Furniture_Type type in types)
+        {
+            // يستبدل رموز هذا الموقع بترتيب ثابت، بعد آخر تسلسل مستخدم في المواقع الأخرى.
+            type.barcode = FormatTypeBarcode(sequence++);
+            type.Date_Modify = DateOnly.FromDateTime(DateTime.Today);
+        }
+
+        if (types.Count > 0) await db.SaveChangesAsync(token);
+        await transaction.CommitAsync(token);
+        return types.Count;
+    }
+
+    // يعثر على أكبر تسلسل معروف ببادئة الفرع ويتجاوز أي رمز محجوز بالفعل.
+    private long NextBarcodeSequence(IEnumerable<string?> codes)
+    {
+        string prefix = scope.BranchId.ToString(CultureInfo.InvariantCulture);
+        long maximum = 0;
+        foreach (string? codeValue in codes)
+        {
+            string code = codeValue?.Trim() ?? string.Empty;
+            if (!code.StartsWith(prefix, StringComparison.Ordinal) || code.Length == prefix.Length) continue;
+            if (long.TryParse(code.AsSpan(prefix.Length), NumberStyles.None, CultureInfo.InvariantCulture, out long suffix))
+                maximum = Math.Max(maximum, suffix);
+        }
+        return maximum + 1;
+    }
+
+    // يحافظ على بادئة الفرع ويكمل الجزء المتسلسل بعرض اثني عشر رقمًا.
+    private string FormatTypeBarcode(long sequence) => scope.BranchId.ToString(CultureInfo.InvariantCulture)
+        + sequence.ToString("D12", CultureInfo.InvariantCulture);
     #endregion
 
     #region قراءة سجلات الحصر وتفاصيلها
@@ -119,6 +182,62 @@ internal sealed class FurnitureDataStore(Func<Cont_maintContext> createContext, 
                 x.Build_ID is int id && names.TryGetValue(id, out var name) ? name : "مقر غير متاح",
                 date, dateText, x.DataDesc ?? "", details.Count,
                 details.Sum(detail => detail.Count)) { Details = details };
+        }).ToList();
+    }
+
+    // يقرأ البنود المطابقة لمعايير التقرير دفعة واحدة ضمن الفرع والموقع الحاليين.
+    public async Task<List<FurnitureReportRow>> SearchReportAsync(int? buildingId, DateOnly? from, DateOnly? to,
+        int? typeId, short? managementId, short? sectionId, CancellationToken token = default)
+    {
+        await using var db = createContext();
+        var query = db.T_Furniture_Lists.AsNoTracking().Where(x => x.Branch_ID == scope.BranchId
+            && x.Location_ID == scope.LocationId && x.Location == scope.Location);
+        if (buildingId.HasValue) query = query.Where(x => x.T_Furniture.Build_ID == buildingId.Value);
+        if (from.HasValue) query = query.Where(x => x.T_Furniture.doc_date >= from.Value);
+        if (to.HasValue) query = query.Where(x => x.T_Furniture.doc_date <= to.Value);
+        if (typeId.HasValue) query = query.Where(x => x.Furniture_Type_ID == typeId.Value);
+        if (managementId.HasValue) query = query.Where(x => x.Manag_ID == managementId.Value);
+        if (sectionId.HasValue) query = query.Where(x => x.Secti_ID == sectionId.Value);
+
+        var rows = await query.OrderByDescending(x => x.T_Furniture.doc_date)
+            .ThenBy(x => x.T_Furniture.Build_ID).ThenBy(x => x.Manag_ID).ThenBy(x => x.Secti_ID)
+            .ThenBy(x => x.Furniture_Type_ID)
+            .Select(x => new
+            {
+                x.Furniture_ID,
+                x.T_Furniture.Build_ID,
+                x.T_Furniture.doc_date,
+                x.T_Furniture.T_Inventory_Location.In_Location,
+                x.T_Furniture.DataDesc,
+                x.Furniture_Type_ID,
+                x.Manag_ID,
+                x.Secti_ID,
+                Management = x.T_Manage.Manag,
+                Section = x.T_Section.Secti,
+                Type = x.T_Furniture_Type.Furniture_Type,
+                x.CountNo,
+                x.notes
+            })
+            .ToListAsync(token);
+        // ننسق التاريخ بعد قراءة الاستعلام؛ تنسيقه داخل SQL لا يترجم بصيغة الثقافة المطلوبة.
+        // يجهز أسماء الجهة الإدارية ومفاتيح التجميع بعد تنفيذ الاستعلام، لأن هذه المسميات ليست حقول قاعدة بيانات.
+        var organization = T_Inventory_Location.GetOrganizationNames(scope.BranchId);
+        var organizationHeads = T_Inventory_Location.GetOrganizationNamesuser(scope.BranchId);
+        var culture = CultureInfo.InvariantCulture;
+        return rows.Select(x => new FurnitureReportRow(x.Furniture_ID,
+            x.doc_date.HasValue ? $"\u200E{x.doc_date.Value.ToString("dd-MM-yyyy", culture)}\u200E" : "",
+            x.In_Location, x.DataDesc ?? "", x.Management, x.Section, x.Type, x.CountNo, x.notes ?? "")
+        {
+            BuildingId = x.Build_ID,
+            BranchId = scope.BranchId,
+            BranchName = App.Branch_Name ?? string.Empty,
+            TypeId = x.Furniture_Type_ID,
+            ManagementId = x.Manag_ID,
+            SectionId = x.Secti_ID,
+            DepartmentName = organization.Department,
+            UnitName = organization.Unit,
+            DepartmentHead = organizationHeads.depuser,
+            UnitHead = organizationHeads.Unituser
         }).ToList();
     }
 
@@ -203,10 +322,11 @@ internal sealed class FurnitureDataStore(Func<Cont_maintContext> createContext, 
         await tx.CommitAsync(token);
     }
 
-    public async Task SaveTypeAsync(int? id, string name, string barcode, int classId, CancellationToken token = default)
+    public async Task SaveTypeAsync(int? id, string name, string typeCode, string barcode, int classId, CancellationToken token = default)
     {
-        name = name.Trim(); barcode = barcode.Trim();
+        name = name.Trim(); typeCode = typeCode.Trim(); barcode = barcode.Trim();
         if (name.Length is 0 or > 50) throw new InvalidOperationException("أدخل اسم النوع بما لا يتجاوز 50 حرفًا.");
+        if (typeCode.Length is 0 or > 200) throw new InvalidOperationException("أدخل ترميز الصنف بما لا يتجاوز 200 حرف.");
         if (barcode.Length is 0 or > 200) throw new InvalidOperationException("أدخل رقم باركود صحيحًا.");
         await using var db = createContext();
         await using var tx = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, token);
@@ -223,6 +343,7 @@ internal sealed class FurnitureDataStore(Func<Cont_maintContext> createContext, 
             ?? throw new InvalidOperationException("نوع الأثاث غير موجود؛ حدّث القائمة ثم أعد المحاولة.")
             : new T_Furniture_Type { Branch_ID = scope.BranchId, Location_ID = scope.LocationId, Location = scope.Location };
         row.Furniture_Type = name;
+        row.fut_char = typeCode;
         row.barcode = barcode;
         row.Class_id = classId;
         row.Date_Modify = DateOnly.FromDateTime(DateTime.Today);

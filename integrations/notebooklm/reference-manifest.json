@@ -1,0 +1,199 @@
+{
+  "notebook": "codex",
+  "notebook_id": "19254e77-f706-4c16-929f-067ddef55a7e",
+  "project": "Inventory_System",
+  "sources": [
+    {
+      "file": "reference/Inventory_System-PremisesStatistics-2026-11-28.md",
+      "title": "Inventory_System — تصميم إحصائية المقرات — 2026-11-28",
+      "source_id": "85cd1ace-ea92-464c-96e9-e6361bcc6f33",
+      "status": "superseded_by_latest_design_direction"
+    },
+    {
+      "file": "reference/Inventory_System-PremisesStatistics-2026-11-28.md",
+      "title": "Inventory_System — تنسيق إحصائية المقرات وفق هوية المنظومة — 2026-11-28",
+      "source_id": "c2c0a22f-4e61-4c1a-bed4-c63038cb57cb",
+      "status": "processing"
+    },
+    {
+      "file": "reference/Inventory_System-PremisesStatistics-2026-11-28.md",
+      "title": "Inventory_System — تدقيق إحصائية المقرات والعارض والتوقيع — 2026-11-28",
+      "source_id": "fe12e8ac-5e93-453b-a454-c01af176b3eb",
+      "status": "processing"
+    },
+    {
+      "file": "reference/Inventory_System-PremisesStatistics-2026-11-28.md",
+      "title": "Inventory_System — موضع التوقيعات وحساب آخر دين للعداد — 2026-11-28",
+      "source_id": "e647b609-c6ba-4078-840e-1ecaed3dbd7d",
+      "status": "processing"
+    },
+    {
+      "file": "reference/Inventory_System-RentedPremisesParity-2026-11-28.md",
+      "title": "Inventory_System — توحيد واجهات وتقارير المباني المؤجرة — 2026-11-28",
+      "source_id": "62d45215-5048-4406-a3da-7f4e4c3550fe",
+      "status": "ready"
+    },
+    {
+      "file": "reference/Inventory_System-Accounts-UI-2026-11-28.md",
+      "title": "Inventory_System — واجهات الحسابات — 2026-11-28",
+      "source_id": "9a22df31-3b80-437a-92f7-6ae07edb7308",
+      "status": "ready"
+    },
+    {
+      "file": "reference/Inventory_System-Accounts-UI-2026-11-28.md",
+      "title": "Inventory_System — مطابقة تخطيط واجهة المستخدمين — 2026-11-28",
+      "source_id": "96b1e671-57e2-44cb-a658-299630634b82",
+      "status": "ready"
+    },
+    {
+      "file": "reference/Inventory_System-WorkspaceShortcuts-2026-11-28.md",
+      "title": "Inventory_System — اختصارات الواجهات والصلاحيات — 2026-11-28",
+      "source_id": "",
+      "status": "sync_failed_path_unavailable_to_nlm"
+    },
+    {
+      "file": "reference/Inventory_System-UsersFlyoutFit-2026-11-28.md",
+      "title": "Inventory_System — ضبط لوحة صلاحيات المستخدمين — 2026-11-28",
+      "source_id": "",
+      "status": "sync_failed_mcp_rejected_text_source"
+    },
+    {
+      "file": "reference/Inventory_System-AboutAndEnter-2026-11-28.md",
+      "title": "Inventory_System — حول المنظومة والتنقل بـ Enter — 2026-11-28",
+      "source_id": "62446614-811e-472c-8ceb-2808c53e57fd",
+      "status": "ready"
+    },
+    {
+      "file": "reference/Inventory_System-BranchReports-2026-11-29.md",
+      "title": "Inventory_System — واجهة تقارير الفروع — 2026-11-29",
+      "source_id": "d3d2e56f-5e33-4989-915f-914d4edff43c",
+      "status": "superseded_by_branch_reports_and_login_scope"
+    },
+    {
+      "file": "reference/Inventory_System-BranchReports-Login-2026-11-29.md",
+      "title": "Inventory_System — تقارير العقارات حسب الفرع وتسجيل الدخول متعدد الفروع — 2026-11-29",
+      "source_id": "5571945e-cb57-414d-ac51-3fd0467c9a48",
+      "status": "superseded_by_separate_owned_and_rented_report_windows"
+    },
+    {
+      "file": "reference/Inventory_System-BranchReports-Login-2026-11-29.md",
+      "title": "Inventory_System — فصل تقارير الفروع المملوكة والمؤجرة — 2026-11-29",
+      "source_id": "1db3c90e-3e33-42c9-bea1-d63b8561400a",
+      "status": "superseded_by_detail_screen_branch_filter"
+    },
+    {
+      "file": "reference/Inventory_System-BranchReports-Login-2026-11-29.md",
+      "title": "Inventory_System — وضع مرشح الفرع داخل شاشات التقارير التفصيلية — 2026-11-29",
+      "source_id": "86c49066-7473-4cf8-ba1b-a3b588999ebd",
+      "status": "ready"
+    },
+    {
+      "file": "reference/Inventory_System-BranchLocationSetup-2026-11-29.md",
+      "title": "Inventory_System — إضافة موقع الفرع عند الدخول — 2026-11-29",
+      "source_id": "1ebe476a-3bd4-46a0-a158-4b8dd5df83fd",
+      "status": "ready"
+    },
+    {
+      "file": "reference/Inventory_System-BranchSiteDataScope-2026-11-29.md",
+      "title": "Inventory_System — قصر بيانات المنظومة على الفرع والموقع الحاليين — 2026-11-29",
+      "source_id": "1f79543b-1735-4e76-84ce-8b1aa337abac",
+      "status": "ready"
+    },
+    {
+      "file": "reference/Inventory_System-BranchWorkStatistics-2026-11-29.md",
+      "title": "Inventory_System — إحصائيات عمل الفروع السنوية — 2026-11-29",
+      "source_id": "867ccb53-be4f-4f5b-960d-ce88295b727f",
+      "status": "ready"
+    },
+    {
+      "file": "reference/Inventory_System-BranchWorkStatistics-2026-11-29.md",
+      "title": "Inventory_System — إحصائيات الفروع والوصول من القائمة الرئيسية — 2026-11-29",
+      "source_id": "2c826139-5a53-424a-b06d-0bf95c3e6d87",
+      "status": "ready"
+    },
+    {
+      "file": "reference/Inventory_System-BranchReportAccess-Furniture-2026-11-29.md",
+      "title": "Inventory_System — صلاحيات تقارير الفروع وتقارير حصر الأثاث — 2026-11-29",
+      "source_id": "2d79dd0c-d5dd-4611-be53-a47e64e97820",
+      "status": "ready"
+    },
+    {
+      "file": "reference/Inventory_System-BranchReportAccess-Furniture-2026-11-29.md",
+      "title": "Inventory_System — تجميع حصر الأثاث حسب الفرع — 2026-11-29",
+      "source_id": "3924f5f6-a460-4990-954f-d498655b93ad",
+      "status": "ready"
+    },
+    {
+      "file": "reference/Inventory_System-BranchReportAccess-Furniture-2026-11-29.md",
+      "title": "Inventory_System — كشف الأثاث الهرمي وإزالة إحصاءات الرئيسية — 2026-11-29",
+      "source_id": "3e53ffe6-8a4c-4f22-b4c3-a3008e40b94c",
+      "status": "ready"
+    },
+    {
+      "file": "reference/Inventory_System-BranchDataBoundary-2026-11-29.md",
+      "title": "Inventory_System — قصر بيانات الفروع والمواقع — 2026-11-29",
+      "source_id": "0b270c7c-68ac-4381-aa0f-bf2db5b97ff3",
+      "status": "ready"
+    },
+    {
+      "file": "reference/Inventory_System-BranchReportTemplates-2026-11-30.md",
+      "title": "Inventory_System — قوالب تقارير الفروع ومسارها الأصلي — 2026-11-30",
+      "source_id": "4efe8e58-f564-44e7-8975-704d00bfffc6",
+      "status": "superseded_by_corrected_path_reference"
+    },
+    {
+      "file": "reference/Inventory_System-BranchReportTemplates-2026-11-30.md",
+      "title": "Inventory_System — تصحيح مسار قوالب تقارير الفروع — 2026-11-30",
+      "source_id": "c59a28e8-4735-47a7-a439-8a8801535328",
+      "status": "ready"
+    },
+    {
+      "file": "reference/Inventory_System-BranchReportTemplates-2026-11-30.md",
+      "title": "Inventory_System — إصلاح إجماليات تقارير الفروع — 2026-11-30",
+      "source_id": "d602ed60-6c4e-4288-a718-9949975eff1f",
+      "status": "ready"
+    },
+    {
+      "file": "reference/Inventory_System-FurnitureReportTemplates-2026-11-30.md",
+      "title": "Inventory_System — ربط قوالب تقارير حصر الأثاث — 2026-11-30",
+      "source_id": "499047b2-7847-4e4d-b34c-f5cae684074d",
+      "status": "ready"
+    },
+    {
+      "file": "reference/Inventory_System-FurnitureTypeLegacyFeatures-2026-11-30.md",
+      "title": "Inventory_System — استعادة وظائف شاشة أنواع الأثاث القديمة — 2026-11-30",
+      "source_id": "30e95608-d23c-4341-8fda-9ad50d0157d1",
+      "status": "ready"
+    },
+    {
+      "file": "reference/Inventory_System-LocationRename-Settings-2026-12-01.md",
+      "title": "Inventory_System — تعديل تسمية الموقع من الإعدادات — 2026-12-01",
+      "source_id": "97087730-2898-4924-a4c7-82a9d705b61d",
+      "status": "ready"
+    },
+    {
+      "file": "reference/Inventory_System-Observers-2026-12-02.md",
+      "title": "Inventory_System — مراقبا المنظومة والتطبيق — 2026-12-02",
+      "source_id": "86acabcf-d831-4f31-b9f9-792f91dfcfc1",
+      "status": "content_empty_in_notebook"
+    },
+    {
+      "file": "reference/Inventory_System-Observers-SqlOperations-2026-12-02.md",
+      "title": "Inventory_System — توثيق أوامر SQL المباشرة في المراقبة — 2026-12-02",
+      "source_id": "5e91674c-681d-4d87-8d68-9ea1e8a1f728",
+      "status": "content_empty_in_notebook"
+    },
+    {
+      "file": "reference/Inventory_System-Observers-NotebookLM-2026-12-02.md",
+      "title": "Inventory_System — مراقبا المنظومة والتطبيق — 2026-12-02 (مزامنة CLI)",
+      "source_id": "7ca76885-0284-47f2-9b87-8dbe98768ba9",
+      "status": "added_unselected_in_notebook"
+    },
+    {
+      "file": "reference/Inventory_System-Observers-Display-2026-12-02.md",
+      "title": "Inventory_System — تحسين عرض شاشتي المراقبة — 2026-12-02",
+      "source_id": "4fdc0f10-9eb3-48b3-b55b-0550dd367da0",
+      "status": "added_unselected_in_notebook"
+    }
+  ]
+}

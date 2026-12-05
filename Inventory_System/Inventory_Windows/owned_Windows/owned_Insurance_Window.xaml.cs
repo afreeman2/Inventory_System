@@ -56,8 +56,11 @@ public partial class owned_Insurance_Window : MetroWindow
             await Task.Yield();
             DbContextHelper.InitOptions(App.ConnectionString);
             await using var db = new Cont_maintContext(DbContextHelper.Options!);
+            // تعاد تعبئة قائمة المباني من موقع الجلسة لمنع عرض بيانات فرع آخر.
             if (App._listbuilding == null)
                 App._listbuilding = new ObservableCollection<T_Inventory_Location>(await db.T_Inventory_Locations.AsNoTracking()
+                    .Where(item => item.types == 1 && item.Branch_ID == App.location.Branch_ID
+                        && item.Location_ID == App.location.Location_ID && item.Location == App.location.Location)
                     .Include(item => item.T_OwnedPremises).OrderBy(item => item.In_Location).ToListAsync());
             Combo_Locaton.ItemsSource = App._listbuilding;
             await LoadLookupsAsync(db);
@@ -67,8 +70,13 @@ public partial class owned_Insurance_Window : MetroWindow
     private async Task LoadLookupsAsync(Cont_maintContext db)
     {
         // تُحمّل البيانات أولًا، ثم تُفلتر بنطاق المبنى أو موقع الدخول؛ قد تتكرر الأرقام بين الفروع.
-        companies = await db.T_insu_Compnies.AsNoTracking().OrderBy(item => item.insu_Compny).ToListAsync();
-        types = await db.T_instu_Types.AsNoTracking().OrderBy(item => item.instu_Type).ToListAsync();
+        // تُحمّل قوائم التأمين من نفس الفرع والموقع، ثم تختار الواجهة المقر عند الحاجة.
+        companies = await db.T_insu_Compnies.AsNoTracking().Where(item => item.Branch_ID == App.location.Branch_ID
+            && item.Location_ID == App.location.Location_ID && item.Location == App.location.Location)
+            .OrderBy(item => item.insu_Compny).ToListAsync();
+        types = await db.T_instu_Types.AsNoTracking().Where(item => item.Branch_ID == App.location.Branch_ID
+            && item.Location_ID == App.location.Location_ID && item.Location == App.location.Location)
+            .OrderBy(item => item.instu_Type).ToListAsync();
         PopulateLookups();
     }
     private void PopulateLookups()

@@ -98,4 +98,8 @@ public partial class T_SystemUser
     public bool? pass_st { get; set; }
 
     public bool formaintrepo { get; set; }
+    public int Branch_ID { get; set; }
+
+    public virtual T_Branch Branch { get; set; }
+
 }

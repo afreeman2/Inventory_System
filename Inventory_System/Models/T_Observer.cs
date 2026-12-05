@@ -13,7 +13,7 @@ public partial class T_Observer
 
     public DateOnly Action_Date { get; set; }
 
-    public string User_Nam { get; set; }
+    public int User_Nam { get; set; }
 
     public byte Action_Type { get; set; }
 
@@ -27,9 +27,12 @@ public partial class T_Observer
 
     public string Info { get; set; }
 
-    public short Branch_ID { get; set; }
+    public int Branch_ID { get; set; }
 
-    public short Location_ID { get; set; }
+    public int Location_ID { get; set; }
 
     public string Location { get; set; }
+
+    public virtual T_Location Locations { get; set; }
+
 }

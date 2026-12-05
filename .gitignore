@@ -359,3 +359,22 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# نسخة Release x64 المطلوبة للتسليم فقط؛ تبقى مخرجات Debug خارج المزامنة.
+!/Inventory_System/bin/
+!/Inventory_System/bin/x64/
+!/Inventory_System/bin/x64/Release/
+!/Inventory_System/bin/x64/Release/**
+/Inventory_System/bin/x64/Release/**/ConectionString
+/Inventory_System/bin/x64/Release/**/InstalledConnection.dat
+/Inventory_System/bin/x64/Release/net10.0-windows/منظومة الحصر v3.0.0.0.rar
+
+# Release x64 المطلوبة للمزامنة؛ مخرجات البناء الأخرى خارج Git.
+!/Inventory_System/bin/
+/Inventory_System/bin/*
+!/Inventory_System/bin/x64/
+/Inventory_System/bin/x64/*
+!/Inventory_System/bin/x64/Release/
+!/Inventory_System/bin/x64/Release/**
+/Inventory_System/bin/x64/Release/**/ConectionString
+/Inventory_System/bin/x64/Release/**/InstalledConnection.dat
+/Inventory_System/bin/x64/Release/net10.0-windows/منظومة الحصر v3.0.0.0.rar

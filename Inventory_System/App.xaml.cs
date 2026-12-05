@@ -32,7 +32,19 @@ namespace Inventory_System
         public static T_Location location { get; set; }
         public static ObservableCollection<T_Benef> _listbenef { get; set; }
         public static ObservableCollection<T_Inventory_Location> _listbuilding { get; set; }
+        // تحفظ قائمة المباني المؤجرة منفصلة عن ذاكرة المباني المملوكة.
+        public static ObservableCollection<T_Inventory_Location> _listrentalbuilding { get; set; }
       
+
+        #region إعادة تهيئة القوائم عند تبديل الفرع أو الموقع
+        // تمسح القوائم المحفوظة في الذاكرة حتى لا تنتقل اختيارات الجلسة السابقة إلى الفرع الجديد.
+        public static void ResetBranchScopedCaches()
+        {
+            _listbenef = null!;
+            _listbuilding = null!;
+            _listrentalbuilding = null!;
+        }
+        #endregion
 
         public static T_SystemUser login_user { get; set; }
         public static string Branch_Name { get; set; }
@@ -163,6 +175,8 @@ namespace Inventory_System
 
         private void Application_Startup(object sender, StartupEventArgs e)
         {
+            // يفعّل انتقال Enter المشترك لكل النوافذ قبل إنشاء واجهات الدخول والعمل.
+            EnterKeyNavigation.Initialize();
 
             try
             {
@@ -213,7 +227,6 @@ namespace Inventory_System
                     ConnectionString = SqlConnectionSettings.Create(
                         connectionTemplate, DB_US, saPassword);
 
-                    //ConnectionString_Aggregated = @"Encrypt=True;TrustServerCertificate=True;Data Source=DESKTOP-F6DIGKF\SQL_2025;Initial Catalog=Maintenance_Dabase_Aggregated ;USER ID=sa_fr;PASSWORD=Hv@$&7VLfXUw";
                     login_Window loginWindow = new login_Window(); 
                     loginWindow.ShowDialog();
                     ;
