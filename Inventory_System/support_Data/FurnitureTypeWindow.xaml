@@ -277,7 +277,7 @@
                     <dxg:GridColumn FieldName="SearchClassName" Visible="False" ShowInColumnChooser="False" AllowPrinting="False" />
                     <dxg:GridColumn FieldName="IsSelected" Header=" " Width="105" FixedWidth="True" AllowSorting="False" AllowColumnFiltering="False" HorizontalHeaderContentAlignment="Center" HeaderStyle="{StaticResource Lookup.Header}">
                         <dxg:GridColumn.HeaderTemplate><DataTemplate><CheckBox IsThreeState="False" Focusable="False" Click="SelectVisibleRows_Click" HorizontalAlignment="Center" VerticalAlignment="Center"/></DataTemplate></dxg:GridColumn.HeaderTemplate>
-                        <dxg:GridColumn.CellTemplate><DataTemplate><CheckBox IsChecked="{Binding RowData.Row.IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center"/></DataTemplate></dxg:GridColumn.CellTemplate>
+                        <dxg:GridColumn.CellTemplate><DataTemplate><CheckBox Tag="{Binding RowData.Row}" IsChecked="{Binding RowData.Row.IsSelected, Mode=OneWay}" Click="BarcodeRowSelection_Click" HorizontalAlignment="Center" VerticalAlignment="Center"/></DataTemplate></dxg:GridColumn.CellTemplate>
                     </dxg:GridColumn>
                     <dxg:GridColumn x:Name="NameColumn" FieldName="Name" Header="نوع الأثاث" Width="*" MinWidth="155" HorizontalHeaderContentAlignment="Center" HeaderStyle="{StaticResource Lookup.Header}">
                         <dxg:GridColumn.CellTemplate>

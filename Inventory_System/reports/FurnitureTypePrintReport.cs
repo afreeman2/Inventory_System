@@ -1,16 +1,19 @@
-using System.Drawing;
-using DevExpress.Drawing;
-using DevExpress.XtraPrinting;
-using DevExpress.XtraPrinting.BarCode;
+using System.Data;
+using System.IO;
+using System.Xml;
 using DevExpress.XtraReports.UI;
 using Inventory_System.Furniture;
-using System.IO;
 
 namespace Inventory_System.reports;
 
 // يجهز قائمة أنواع الأثاث من القالب الأصلي، ويجهز باركود الأنواع للطباعة عبر DevExpress.
 internal static class FurnitureTypePrintReport
 {
+    #region مسار قالب باركود الأثاث
+    // يعتمد طبع ملصقات أنواع الأثاث على القالب الأصلي الذي حدده المستخدم في Maintenance_app.
+    private const string BarcodeTemplatePath = @"D:\0العمل الجديد\Maintenance_app\Maintenance_app\bin\x64\Release\net10.0-windows\Reports\barcode.repx";
+    #endregion
+
     #region طباعة قائمة أنواع الأثاث بالقالب المعتمد
     // يربط حقول النوع والباركود والفئة بمسميات القالب دون تغيير ملف التصميم.
     public static XtraReport CreateList(IReadOnlyList<FurnitureCatalogRow> rows)
@@ -33,62 +36,44 @@ internal static class FurnitureTypePrintReport
     #endregion
 
     #region طباعة باركود نوع واحد أو مجموعة أنواع
-    // ينشئ ملصقًا لكل نوع، ويضع الاسم والباركود النصي أسفل الرمز لتسهيل المطابقة.
+    // يحمّل قالب barcode.repx ويمرر ترميز الصنف ورقم الباركود إلى أداتي النص والباركود.
     public static XtraReport CreateBarcodes(IEnumerable<FurnitureBarcodeLabelRow> rows)
     {
-        var report = new XtraReport
-        {
-            DisplayName = "باركود أنواع الأثاث",
-            PaperKind = DevExpress.Drawing.Printing.DXPaperKind.A4,
-            Margins = new DXMargins(35, 35, 28, 28),
-            DataSource = rows.ToList(),
-            RequestParameters = false,
-            Font = new Font("Segoe UI", 9f)
-        };
-        // يحجز كل سجل صفحة طباعة مستقلة مثل حلقة PrintDocument القديمة.
-        var detail = new DetailBand { HeightF = 108, KeepTogether = true, PageBreak = PageBreak.AfterBandExceptLastEntry };
-        report.Bands.Add(detail);
-        var barcode = new XRBarCode
-        {
-            Name = "FurnitureTypeBarcode",
-            BoundsF = new RectangleF(190, 16, 450, 50),
-            Symbology = new Code128Generator(),
-            // ارتفاع الرمز 50 وحدة كما في RenderBarcodeInfoToGraphics القديمة.
-            ShowText = false,
-            TextAlignment = TextAlignment.MiddleCenter,
-            AutoModule = false,
-            Module = 2f,
-            Padding = new PaddingInfo(0, 0, 0, 0)
-        };
-        barcode.ExpressionBindings.Add(new ExpressionBinding("BeforePrint", nameof(XRBarCode.Text), "[Barcode]"));
-        detail.Controls.Add(barcode);
-        var code = new XRLabel
-        {
-            Name = "FurnitureTypeBarcodeText",
-            BoundsF = new RectangleF(35, 76, 760, 13),
-            Font = new Font("Courier New", 8f, FontStyle.Bold),
-            TextAlignment = TextAlignment.MiddleCenter,
-            RightToLeft = DevExpress.XtraReports.UI.RightToLeft.No,
-            CanGrow = false
-        };
-        code.ExpressionBindings.Add(new ExpressionBinding("BeforePrint", nameof(XRLabel.Text), "[Barcode]"));
-        detail.Controls.Add(code);
-        var name = new XRLabel
-        {
-            Name = "FurnitureTypeName",
-            // مسافة الاسم عن رقم الباركود وحدتان وخط Arial بحجم 8 مثل القالب القديم.
-            BoundsF = new RectangleF(35, 91, 760, 13),
-            Font = new Font("Arial", 8f, FontStyle.Bold),
-            TextAlignment = TextAlignment.MiddleCenter,
-            RightToLeft = DevExpress.XtraReports.UI.RightToLeft.Yes,
-            CanGrow = false
-        };
-        name.ExpressionBindings.Add(new ExpressionBinding("BeforePrint", nameof(XRLabel.Text), "[Name]"));
-        detail.Controls.Add(name);
+        if (!File.Exists(BarcodeTemplatePath))
+            throw new FileNotFoundException("لم يُعثر على قالب طباعة باركود الأثاث في المسار المحدد.", BarcodeTemplatePath);
+
+        // يطابق اسما العمودين التعبيرين الموجودين في أداة Label والباركود داخل القالب.
+        var barcodeData = new DataTable();
+        barcodeData.Columns.Add("fut_char", typeof(string));
+        barcodeData.Columns.Add("barcode", typeof(string));
+        foreach (FurnitureBarcodeLabelRow row in rows)
+            barcodeData.Rows.Add(row.TypeCode, row.Barcode);
+
+        // يزيل مصدر EF القديم المضمّن قبل فك القالب كي لا يحاول DevExpress إنشاء DbContext غير موثوق.
+        var layout = new XmlDocument { XmlResolver = null };
+        layout.Load(BarcodeTemplatePath);
+        XmlElement reportLayout = layout.DocumentElement
+            ?? throw new InvalidDataException("ملف قالب باركود الأثاث فارغ أو غير صالح.");
+        reportLayout.RemoveAttribute("DataSource");
+        reportLayout.RemoveAttribute("DataMember");
+        XmlNode? embeddedDataSources = reportLayout.SelectSingleNode("ComponentStorage");
+        embeddedDataSources?.ParentNode?.RemoveChild(embeddedDataSources);
+
+        using var layoutStream = new MemoryStream();
+        layout.Save(layoutStream);
+        layoutStream.Position = 0;
+        var report = new XtraReport();
+        report.LoadLayoutFromXml(layoutStream, throwOnError: true);
+
+        // بعد تحميل شكل الملصق الآمن، نربطه ببيانات الأنواع الحالية بدل مصدر القالب القديم.
+        report.DataSource = barcodeData;
+        report.DataMember = string.Empty;
+        report.RequestParameters = false;
+        report.DisplayName = "باركود أنواع الأثاث";
         return report;
     }
     #endregion
 }
 
-// شكل صف مستقل يقدمه مصدر بيانات DevExpress إلى ملصق الباركود.
-internal sealed record FurnitureBarcodeLabelRow(string Name, string Barcode);
+// بيانات مستقلة لكل ملصق، تشمل ترميز النوع ورقم الباركود اللذين يقرأهما القالب.
+internal sealed record FurnitureBarcodeLabelRow(string TypeCode, string Barcode);

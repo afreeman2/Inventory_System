@@ -281,6 +281,16 @@ public partial class FurnitureTypeWindow : MetroWindow
         LookupGrid.RefreshData();
     }
 
+    // يحفظ اختيار مربع الصف مباشرة في سجل النوع لتبقى قائمة الطباعة مطابقة لما علّمه المستخدم.
+    private void BarcodeRowSelection_Click(object sender, RoutedEventArgs e)
+    {
+        if (busy || sender is not System.Windows.Controls.CheckBox checkBox ||
+            checkBox.Tag is not FurnitureCatalogRow row) return;
+
+        row.IsSelected = checkBox.IsChecked == true;
+        e.Handled = true;
+    }
+
     // يطبع باركود السطر الذي ضغط المستخدم على زر الطباعة الخاص به.
     private void PrintBarcodeRow_Click(object sender, RoutedEventArgs e)
     {
@@ -298,16 +308,26 @@ public partial class FurnitureTypeWindow : MetroWindow
     // يطبع باركود جميع أنواع الموقع المحملة حتى لو كان الجدول يعرض فئة واحدة فقط.
     private void PrintAllBarcodes_Click(object sender, RoutedEventArgs e) => PrintBarcodeRows(rows);
 
-    // يطبع باركود الأنواع المحددة بعلامة الاختيار في العمود الأول.
-    private void PrintSelectedBarcodes_Click(object sender, RoutedEventArgs e) =>
-        PrintBarcodeRows(GetVisibleRows().Where(row => row.IsSelected).ToList());
+    // يطبع الأنواع التي عليها علامة اختيار فقط، حتى إن كانت مخفية بفلتر الفئة الحالي.
+    private void PrintSelectedBarcodes_Click(object sender, RoutedEventArgs e)
+    {
+        List<FurnitureCatalogRow> selectedRows = rows.Where(row => row.IsSelected).ToList();
+        if (selectedRows.Count == 0)
+        {
+            UiMessages.Show(this, "طباعة الباركود المحدد", "علّم الأنواع المطلوب طباعتها في مربع الاختيار أولًا.",
+                MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        PrintBarcodeRows(selectedRows);
+    }
 
     // يجهز الملصقات ويرسلها مباشرة إلى الطابعة الافتراضية دون فتح معاينة.
     private void PrintBarcodeRows(IReadOnlyList<FurnitureCatalogRow> selectedRows)
     {
         if (busy || !CanManage) return;
         var barcodeRows = selectedRows.Where(row => !string.IsNullOrWhiteSpace(row.Barcode))
-            .Select(row => new FurnitureBarcodeLabelRow(row.Name, row.Barcode.Trim())).ToList();
+            .Select(row => new FurnitureBarcodeLabelRow(row.TypeCode.Trim(), row.Barcode.Trim())).ToList();
         if (barcodeRows.Count == 0)
         {
             UiMessages.Show(this, "طباعة الباركود", selectedRows.Count == 0
